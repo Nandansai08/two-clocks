@@ -106,6 +106,7 @@ The driver follows the kit's practice protocol:
 | `tests/test_engine.py` | CPU logic tests on a tiny random Qwen2 (no downloads) |
 | `run_practice.sh` | The one-command reproduction |
 | `summarize.py` | Recomputes every report metric from a raw results file (no GPU needed) |
+| `judge_checks.py` | T4 checks for open judge questions: warmup cost, first-token logits convention |
 | `results/` | `practice.json` (required), `summary.json`, `trace.json` |
 | `benchmark/`, `public-workloads.json`, `adapter-canary.json` | From the kit, unchanged |
 | `report.pdf` | Hand-typed project report (Nandan writes it; added before submission) |
@@ -379,29 +380,88 @@ Building every prefill graph took 18 s, inside warmup and outside the timed repl
 
 ## What we tried that did not work
 
-These came before the current design, and are useful for the report:
+These are negative results, measured on the Colab T4 with the pinned stack. Each one
+shaped the final design.
 
-1. **Padded batched decode plus 512-token chunks.** This was the first version. It was
-   about 3× faster and exact on both practice traces. But `stress.py` found flipped
-   tokens in 11 of 20 random traces, mostly at near-ties after very short prompts.
-2. **Finding the cause.** `diag.py` showed that on the T4, every batched operation
-   changes rounding except a batched GEMM of 1-row products (`bmm`) for the MLP. That
-   includes plain batched `F.linear`, batched RMSNorm, a batched LM head, and 256- or
-   512-token prefill chunks.
-3. **Hybrid decode.** This used per-request attention and norms with a `bmm` MLP. It was
-   exact (20 of 20 stress traces), but only about 1.25× faster.
-4. **CUDA-graph decode.** Every request was kept on the oracle's exact kernels, and the
-   launch overhead was removed instead. This gave 2.24× per decode step, with 20 of 20
-   stress traces exact.
-5. **CUDA-graph prefill.** The same idea, applied to the other clock.
-6. **Exact prefix reuse.** After a mentor confirmed that any optimisation is allowed if
-   the outputs stay exact, we added reuse of full chunks and repeated prompts. Together
-   with step 5, this is the current `optimized` variant.
+1. **Padded batched decode: fast, exact on the practice traces, but not exact in general.**
+   - In the first version, all decoding requests shared one left-padded forward, and
+     prefill used adaptive 128/512-token chunks.
+   - Its practice run is kept in `results/history/practice-v0-padded-decode.json`:
+
+     | Metric | Baseline | Padded decode | Speed-up |
+     | --- | ---: | ---: | ---: |
+     | Burst p95 TTFT | 8180 ms | 2848 ms | 2.87× |
+     | Pressure p95 worst gap | 427 ms | 109 ms | 3.91× |
+
+     Every practice request matched the baseline.
+   - But on 20 random traces inside the official envelope, only **9 of 20** were fully
+     exact. The flipped tokens were mostly near-ties after very short (1–5 token)
+     prompts. That run's stress output was not saved; the count is from the T4
+     console output.
+   - We dropped it, because exact output is required. Exactness on the two practice
+     traces does not prove exactness on the private ones.
+2. **Why batching breaks exactness** (`diag.py` sections B and D, `results/diag.json`).
+   The single-request path is matched bit for bit only when RMSNorm, the MLP and the LM
+   head run per request, or when the MLP is a `bmm` of 1-row products. The other
+   combinations change the logits:
+   - batched `F.linear` for the MLP or LM head: up to 0.031 per logit;
+   - batched RMSNorm: up to 0.024;
+   - a `bmm` LM head: 0.0078.
+
+   Prefill chunks of 256 or 512 tokens are also not bit-identical to the oracle's 128,
+   for both prompt lengths tested (129 and 256). So the chunk size is fixed at 128.
+3. **Adaptive 128/512 prefill chunks added nothing measurable.** In the v0 run, the
+   ablation (adaptive chunks on, padded decode off) gave Burst p95 TTFT 7601 ms against
+   8180 ms for the baseline. That is within the run-to-run noise: in the current
+   results, two identical engines differ by about 7%. And as item 2 shows, 512-token
+   chunks are not exact anyway.
+4. **Hybrid decode** (per-request attention and norms, `bmm` MLP) was exact, 20 of 20
+   stress traces, but only about 1.25× faster per decode step. That was not enough.
+5. **Scheduling changes.** A simulator of shortest-prompt-first and of more than one
+   prefill chunk per step showed small or mixed gains, and extra chunks lengthen the
+   worst gap. Prefill cost, not the order of work, was the lever.
+
+What worked instead was to keep every request on the oracle's own kernels and remove
+launch overhead with CUDA graphs (decode, then prefill), plus exact prefix reuse. See
+[Results](#results).
+
+## Open questions about the judge
+
+`judge_checks.py` measures two things the rules leave open. Run it on a Colab T4 in a
+fresh runtime (`python judge_checks.py`); it writes `results/judge-checks.json`.
+
+- **Warmup cost.** The CUDA graphs are captured inside `make_engine()`, which the judge
+  calls for warmup, outside the timed replays. If the judge starts a new process per
+  trace, each trace pays this again. The script reports the capture time and peak
+  memory, and whether a first use of a new prompt length costs extra.
+- **First-token logits.** This engine applies the LM head to the last prompt position
+  only (`logits_to_keep=1`), as does Hugging Face `generate()` by default. An oracle
+  that computes logits for every position of the final chunk could round the last row
+  differently in FP16. The script counts how often that would change the first token.
+
+Results on the Colab T4 (14 Dec, `results/judge-checks.json`):
+
+- **Warmup:**
+  - The model load took 40 s, leaving 2945 MiB allocated.
+  - The first `make_engine("optimized")`, which captures all the graphs, took 19.9 s and
+    peaked at 3342 MiB, about 400 MiB more than the model alone.
+  - A second `make_engine` call took 0.2 ms, because the graphs are reused.
+  - The kit's warmup replay took 349 ms.
+  - Running a prompt length for the first time cost the same as running it again, except
+    for one length (5 tokens: 58 ms the first time, 38 ms the second).
+- **First-token logits:** across 220 prompts (every public prompt plus 200 cuts and random
+  prompts of 1–768 tokens):
+  - The first-token argmax never differed between the two conventions (0/220).
+  - The last-position logits themselves were bit-identical in only 25 of 220 prompts.
+    Elsewhere they differed by up to 0.0156.
+  - The smallest top-1 vs top-2 margin seen was also 0.0156.
+  - So a flip is possible in principle on a near-tie, but none occurred in this sample.
 
 ## Known limits
 
 - **Prefill graphs take time to build.** The engine records 128 chunk lengths × 29
-  segments once per process, during warmup. `diag.py` prints how long this takes.
+  segments once per process, during warmup. This took 18 s on the T4
+  (`results/diag.json`); `judge_checks.py` measures the whole first `make_engine` call.
 - **Requests are never batched.** Batching would be faster, but it is not FP16-exact on
   this GPU. So decode costs grow linearly with the number of running streams.
 - **The schedule is fixed FIFO** with one prefill chunk per step. Simulations of
@@ -431,7 +491,7 @@ of `past_key_values`.
   `stress.py`, `run_practice.sh`) that produced the measurements in this repository, and
   writes `report.pdf` by hand, without AI (added before submission).
 - **AI-assisted coding.** The code in this repository (`submission.py`, `driver.py`,
-  `diag.py`, `stress.py`, `live_check.py`, `summarize.py`, `tests/`) and this README were
+  `diag.py`, `stress.py`, `live_check.py`, `summarize.py`, `judge_checks.py`, `tests/`) and this README were
   written with substantial help from an AI coding assistant (Anthropic's Claude), working
   from Nandan's T4 results.
 - **Reused code.**
