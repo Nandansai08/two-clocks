@@ -329,25 +329,51 @@ variant to `results/trace.json`, together with a summary for each one:
 
 ## Results
 
-From `results/summary.json`, Colab T4, median of 3 trials. Every variant is exact on
-every request.
+Colab T4 run by Nandan on 14 Dec 2026 (torch 2.12.0+cu126, transformers 5.15.1, Qwen2.5-1.5B
+at revision `8faed761`). Values are medians of 3 trials from `results/summary.json`;
+`python summarize.py results/practice.json` recomputes them from the raw file.
 
-| Workload | Metric | baseline | optimized | ablation |
-| --- | --- | ---: | ---: | ---: |
-| Burst | p95 TTFT (ms) | 8205 | 4890 | ≈ baseline |
-| Pressure | p95 worst gap (ms) | 415 | 202 | ≈ baseline |
+| Workload | Variant | Exact (min of 3) | Makespan (ms) | p95 TTFT (ms) | p95 worst gap (ms) | Peak MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Burst | baseline | 1.0 | 11292 | 7915 | – | 3044 |
+| Burst | optimized | 1.0 | 5344 | 3606 | – | 3446 |
+| Burst | ablation | 1.0 | 9701 | 6783 | – | 3446 |
+| Pressure | baseline | 1.0 | 13531 | 12136 | 399 | 3446 |
+| Pressure | optimized | 1.0 | 7949 | 6843 | 182 | 3548 |
+| Pressure | ablation | 1.0 | 13370 | 11803 | 427 | 3548 |
 
-> These numbers are from the engine with graph decode only (now the `decode-graphs`
-> variant). They will be replaced after the next T4 run of `run_practice.sh` with graph
-> prefill. See `results/summary.json` for makespan, Pressure TTFT and peak memory.
+- Optimized vs baseline: Burst p95 TTFT is 2.20× lower, and the Pressure p95 worst gap is
+  2.19× lower. Both makespans and the Pressure p95 TTFT are inside the 125% guards.
+- Exactness checks on the same T4:
+  - `stress.py`: 20/20 random traces fully exact for `optimized` (`results/stress.json`)
+    and for `no-prefix-cache` (`results/stress-no-prefix-cache.json`).
+  - `diag.py` section F: graph prefill is bit-identical to the model's prefill at every
+    prompt length tested (1, 2, 3, 5, 77, 127, 128, 129, 300, 513, 640, 767, 768).
+  - `live_check.py`: every request exact, 4/4 burst and 6/6 pressure (`results/live-check.json`).
+- Peak MiB includes the CUDA graphs captured once per process. Variants that run after
+  `optimized` keep those graphs allocated, so their peak is higher too.
 
-On the T4, one decode step for 8 requests (`diag.py`, section E) took:
+Per-step counters from the traced replays (`results/trace.json`):
 
-| Path | Time |
-| --- | ---: |
-| 8 single forwards | 352 ms |
-| CUDA-graph decode | 157 ms (2.24× faster) |
-| padded batch (not exact) | 57 ms |
+| Workload | Variant | Decode ms per request-token | ms per full 128-token prefill chunk | Prefill chunks run | Prompt tokens reused | Tokens copied by followers | Longest step (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Burst | baseline | 37.6 | 39.9 | 30 | 0 | 0 | 415 |
+| Burst | optimized | 20.4 | 31.5 | 22 | 384 | 48 | 177 |
+| Burst | ablation | 38.7 | 36.7 | 22 | 384 | 48 | 368 |
+| Pressure | baseline | 37.9 | 37.4 | 52 | 0 | 0 | 436 |
+| Pressure | optimized | 20.9 | 31.7 | 48 | 512 | 0 | 183 |
+| Pressure | ablation | 37.9 | 37.6 | 48 | 512 | 0 | 438 |
+
+`diag.py` on the same T4 (`results/diag.json`):
+
+| Measurement | Model forward | CUDA graphs |
+| --- | ---: | ---: |
+| Decode step, 8 requests | 277 ms | 146 ms |
+| Prefill chunk, 128 tokens from position 0 | 54 ms | 32 ms |
+| Prefill chunk, 5 tokens from position 0 | 38 ms | 20 ms |
+
+One left-padded batched decode forward for 8 requests takes 57 ms, but it is not FP16-exact.
+Building every prefill graph took 18 s, inside warmup and outside the timed replays.
 
 ## What we tried that did not work
 
