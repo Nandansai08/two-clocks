@@ -1,0 +1,9701 @@
+{
+ "environment": {
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "transformers": "5.15.1",
+  "target_revision": "8faed761d45a263340a0528343f099c05c9a4323"
+ },
+ "workloads": {
+  "burst": {
+   "baseline": {
+    "summary": {
+     "steps": 60,
+     "decode_tokens": 276,
+     "decode_ms_per_request": 37.59732608695652,
+     "prefill_chunks": 30,
+     "prefill_chunks_graphed": 0,
+     "prefill_ms_per_full_chunk": 39.8718,
+     "max_step_ms": 414.5,
+     "reused_prompt_tokens": 0,
+     "followers": 0,
+     "copied_tokens": 0
+    },
+    "metrics": {
+     "exact_fraction": 1.0,
+     "makespan_ms": 11579.37054099989,
+     "p95_ttft_ms": 8297.07674999987,
+     "peak_allocated_mib": 3043.60888671875
+    },
+    "steps": [
+     {
+      "t_ms": 0.067,
+      "decoded": [],
+      "decode_ms": 0.02,
+      "followed": {},
+      "prefill": {
+       "rid": "b0",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 39.915,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 40.069,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 34.756,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.679,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 114.619,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 34.234,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 31.958,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 180.908,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 34.555,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.687,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 248.252,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 34.359,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 48.183,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 330.849,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 68.006,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.17,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 438.088,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 68.813,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.352,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 540.316,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 69.565,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.635,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 644.588,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 68.804,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 32.922,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 746.375,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2"
+      ],
+      "decode_ms": 109.796,
+      "followed": {},
+      "prefill": {
+       "rid": "b3",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 43.884,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 900.178,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2"
+      ],
+      "decode_ms": 167.636,
+      "followed": {},
+      "prefill": {
+       "rid": "b3",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 45.205,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1113.119,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3"
+      ],
+      "decode_ms": 185.888,
+      "followed": {},
+      "prefill": {
+       "rid": "b4",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 55.086,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1354.181,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 225.352,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 49.977,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1629.644,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 221.775,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 46.173,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1897.691,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 215.07,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.739,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2153.596,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 211.035,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 40.17,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2404.886,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "decode_ms": 276.141,
+      "followed": {},
+      "prefill": {
+       "rid": "b6",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 58.243,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2739.39,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "decode_ms": 264.511,
+      "followed": {},
+      "prefill": {
+       "rid": "b6",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 44.407,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3048.411,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 373.503,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.997,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3462.999,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 260.297,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.589,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3756.976,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 255.178,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.046,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4046.28,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 248.206,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.038,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4328.603,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 299.74,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.015,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4628.436,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 300.475,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.014,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 4929.159,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 247.189,
+      "followed": {},
+      "prefill": {
+       "rid": "b8",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 42.363,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5218.786,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8"
+      ],
+      "decode_ms": 281.244,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.014,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5500.173,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8"
+      ],
+      "decode_ms": 296.972,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.015,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5797.241,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8"
+      ],
+      "decode_ms": 287.096,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 6084.521,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8"
+      ],
+      "decode_ms": 251.13,
+      "followed": {},
+      "prefill": {
+       "rid": "b9",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.87,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 6375.621,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8"
+      ],
+      "decode_ms": 264.767,
+      "followed": {},
+      "prefill": {
+       "rid": "b9",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 36.304,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 6676.772,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9"
+      ],
+      "decode_ms": 290.091,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.015,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 6966.952,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9"
+      ],
+      "decode_ms": 291.735,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 7258.955,
+      "decoded": [
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9"
+      ],
+      "decode_ms": 248.073,
+      "followed": {},
+      "prefill": {
+       "rid": "b10",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.327,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 7547.456,
+      "decoded": [
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9"
+      ],
+      "decode_ms": 257.88,
+      "followed": {},
+      "prefill": {
+       "rid": "b10",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.191,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 7837.713,
+      "decoded": [
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9"
+      ],
+      "decode_ms": 208.312,
+      "followed": {},
+      "prefill": {
+       "rid": "b10",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.796,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 8079.031,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9"
+      ],
+      "decode_ms": 173.563,
+      "followed": {},
+      "prefill": {
+       "rid": "b10",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 33.292,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 8285.965,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9",
+       "b10"
+      ],
+      "decode_ms": 211.226,
+      "followed": {},
+      "prefill": {
+       "rid": "b11",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 39.956,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 8537.24,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 258.669,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 8795.995,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 246.793,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 6,
+      "queued": 0
+     },
+     {
+      "t_ms": 9042.962,
+      "decoded": [
+       "b6",
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 204.147,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 6,
+      "queued": 0
+     },
+     {
+      "t_ms": 9247.197,
+      "decoded": [
+       "b6",
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 203.791,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 9451.158,
+      "decoded": [
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 188.879,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.031,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 9640.151,
+      "decoded": [
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 185.807,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.012,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 9826.039,
+      "decoded": [
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 173.788,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 9999.912,
+      "decoded": [
+       "b7",
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 172.086,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.012,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 10172.175,
+      "decoded": [
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 137.858,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.012,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 10310.118,
+      "decoded": [
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 139.248,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 10449.453,
+      "decoded": [
+       "b8",
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 139.647,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 10589.311,
+      "decoded": [
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 108.1,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 10697.498,
+      "decoded": [
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 120.355,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.012,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 10817.937,
+      "decoded": [
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 108.914,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.015,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 10926.938,
+      "decoded": [
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 104.822,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.012,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 11031.834,
+      "decoded": [
+       "b9",
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 101.769,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.012,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 11133.74,
+      "decoded": [
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 67.94,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.014,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 11201.756,
+      "decoded": [
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 68.944,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.013,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 11270.77,
+      "decoded": [
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 67.797,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.011,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 11338.627,
+      "decoded": [
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 67.264,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.011,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 11405.948,
+      "decoded": [
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 68.981,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.011,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 11474.99,
+      "decoded": [
+       "b10",
+       "b11"
+      ],
+      "decode_ms": 69.122,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.011,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 11544.251,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 35.168,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.011,
+      "reuse": [],
+      "active": 0,
+      "queued": 0
+     }
+    ],
+    "commit_ms": {
+     "b0": [
+      39.951848999862705,
+      74.77860599988162,
+      148.80874999994376,
+      215.3902410000228,
+      282.5735159999567,
+      364.7856729999148,
+      472.0248940000147,
+      575.0857299999552,
+      679.1939009999624,
+      787.4158979998356,
+      960.9148769998228,
+      1155.2609709999615,
+      1402.3132289999012,
+      1673.3229469998605,
+      1941.1387759998888,
+      2195.9984499999337,
+      2454.1098499998952,
+      2783.287701999825,
+      3098.802497999941,
+      3506.1174059999303,
+      3791.3043869998546,
+      4081.1396059998515,
+      4364.125736000005,
+      4666.715324999814
+     ],
+     "b1": [
+      330.7486129999688,
+      398.8117809999494,
+      506.85631599981207,
+      609.8419469999499,
+      713.3442239999113,
+      821.5757729999495,
+      1015.4088120000324,
+      1209.0188849999777,
+      1447.4416230000315,
+      1716.6276049999851,
+      1983.3946669998568,
+      2238.3908449999126,
+      2501.308203000008,
+      2826.408661999949,
+      3164.1358169999876,
+      3544.705942999826,
+      3825.8561179998196,
+      4116.779214999951,
+      4402.47961099999,
+      4703.0893070000275,
+      4965.020170999878,
+      5253.996679000011,
+      5535.148042999936,
+      5831.582087000015
+     ],
+     "b2": [
+      746.2648509999781,
+      856.128864999846,
+      1067.742042999953,
+      1255.9800330000144,
+      1491.7147039998326,
+      1762.269501999981,
+      2025.1054519999343,
+      2280.616977999898,
+      2543.0252510000173,
+      2872.6349439998558,
+      3214.8975229999905,
+      3579.6381210000163,
+      3864.4388829998206,
+      4152.084838999826,
+      4437.173249999887,
+      4739.718811999865,
+      5000.829809999914,
+      5289.260290999891,
+      5583.27020999991,
+      5872.082668999838,
+      6120.587462999993,
+      6411.29639199994,
+      6712.16655399985,
+      7003.579800999887
+     ],
+     "b3": [
+      1112.936277000017,
+      1298.937247999902,
+      1535.1868339998873,
+      1808.7145599999985,
+      2067.3019789999216,
+      2322.455998999885,
+      2585.1583090000076,
+      2919.285125999977,
+      3268.8325699998586,
+      3614.4568019999497,
+      3902.183938999997,
+      4188.211163000005,
+      4472.382038999967,
+      4775.605063999819,
+      5036.036792000004,
+      5323.933312999998,
+      5618.2766449999235,
+      5906.975079999938,
+      6156.64261400002,
+      6446.0833900000125,
+      6746.903626999938,
+      7044.746563999979,
+      7295.047593999925,
+      7583.414070999879
+     ],
+     "b4": [
+      1354.0182519998325,
+      1579.4585789999473,
+      1851.3399229998413,
+      2112.7035009999418,
+      2364.5710460000373,
+      2628.8454859998183,
+      2961.9769839998753,
+      3325.1313239998126,
+      3651.233519000016,
+      3942.3922739999853,
+      4224.569418999863,
+      4507.380767999848,
+      4812.440643999935,
+      5070.73955199985,
+      5359.786805999875,
+      5654.991352000025,
+      5943.758808999974,
+      6192.783846999873,
+      6481.05881399988,
+      6781.997486999899,
+      7079.62076900003,
+      7330.772850999892,
+      7619.167554999876,
+      7872.513357999878
+     ],
+     "b5": [
+      2404.741807999926,
+      2680.942744999811,
+      3003.825349999943,
+      3380.0660279998738,
+      3687.107635999837,
+      3977.2726500000317,
+      4259.438221999972,
+      4556.370766999862,
+      4850.980921999962,
+      5106.422930000008,
+      5394.623773999911,
+      5690.179682999997,
+      5978.909173999909,
+      6229.175599999962,
+      6516.041743999949,
+      6818.151511999986,
+      7115.059377999842,
+      7366.2775109999075,
+      7668.536982999967,
+      7906.861453999909,
+      8113.916407000033,
+      8320.732836999923,
+      8572.104949999812,
+      8830.26374699989
+     ],
+     "b6": [
+      3048.2044409998252,
+      3421.84629999997,
+      3723.236424999868,
+      4012.09744699986,
+      4294.420273000014,
+      4592.563794999933,
+      4890.474438999945,
+      5141.262937999954,
+      5429.918686999827,
+      5724.715468999875,
+      6014.117275999979,
+      6264.3607180000345,
+      6551.374235999901,
+      6854.726444999869,
+      7151.1301719999665,
+      7401.299523000034,
+      7703.7824509998245,
+      7942.907160000004,
+      8148.639982999839,
+      8355.485270999907,
+      8607.98097099996,
+      8869.312098999899,
+      9077.05252300002,
+      9280.669969999963
+     ],
+     "b7": [
+      4328.455910999992,
+      4628.249770999901,
+      4928.840757999978,
+      5176.2798539998585,
+      5464.916523999818,
+      5759.799381999983,
+      6049.259654000025,
+      6300.521294999953,
+      6593.500020999954,
+      6892.209974000025,
+      7186.832633999984,
+      7436.322381999844,
+      7737.626194999848,
+      7977.318655999852,
+      8182.859731000008,
+      8390.814559999853,
+      8642.907628999865,
+      8903.482505999818,
+      9111.437846999934,
+      9314.332367999896,
+      9485.078080999983,
+      9676.70116699992,
+      9861.24190999999,
+      10034.385671999871
+     ],
+     "b8": [
+      5218.640465999897,
+      5499.964796999848,
+      5797.074564000013,
+      6084.2668759999015,
+      6335.581800999989,
+      6640.285993999896,
+      6930.485634999968,
+      7223.184413999888,
+      7471.943605999968,
+      7771.598340999844,
+      8011.781193999923,
+      8218.018254999834,
+      8425.358888999881,
+      8693.21461100003,
+      8940.846989999955,
+      9145.93869600003,
+      9348.16680799986,
+      9527.93782599997,
+      9724.780310999904,
+      9894.942060999938,
+      10068.797888999825,
+      10206.391204999818,
+      10345.044212999937,
+      10484.272602999908
+     ],
+     "b9": [
+      6676.617968999835,
+      6966.795410000032,
+      7258.618666999837,
+      7506.962647999899,
+      7805.27025299989,
+      8045.954345999917,
+      8252.52543800002,
+      8461.074095999948,
+      8727.72788899988,
+      8975.551342000017,
+      9179.177793000008,
+      9382.879074999892,
+      9564.241034999895,
+      9758.096254999828,
+      9929.272555999887,
+      10104.173807999814,
+      10240.841804999945,
+      10379.321111999843,
+      10518.754369999897,
+      10625.233422999827,
+      10740.875577999986,
+      10853.76138599986,
+      10963.171560999854,
+      11065.632681999887
+     ],
+     "b10": [
+      8285.814516999835,
+      8497.111466999968,
+      8761.846835999904,
+      9009.159382999997,
+      9213.39482999997,
+      9417.124373999968,
+      9603.479291999975,
+      9791.70925099993,
+      9965.840220000018,
+      10138.142848999905,
+      10275.279431999934,
+      10414.600162999932,
+      10553.659734999883,
+      10662.278416999925,
+      10782.654504999982,
+      10892.576535999979,
+      10997.245939999857,
+      11099.699430999863,
+      11167.487609999853,
+      11236.40283299983,
+      11304.706632000034,
+      11372.452473999829,
+      11440.284108000014,
+      11509.615236999934
+     ],
+     "b11": [
+      8537.07674999987,
+      8795.840915999861,
+      9042.72802399987,
+      9247.04820199986,
+      9450.929694000024,
+      9639.976983999986,
+      9825.898833999872,
+      9999.759371999971,
+      10171.938372999875,
+      10309.96264600003,
+      10449.29453199984,
+      10589.028082999903,
+      10697.34183599985,
+      10817.788027000006,
+      10926.782410999976,
+      11031.706258999975,
+      11133.552264999935,
+      11201.621129999921,
+      11270.639163999931,
+      11338.529117000007,
+      11405.85144900001,
+      11474.889929000028,
+      11544.073938999873,
+      11579.37054099989
+     ]
+    },
+    "scheduled_arrival_ms": {
+     "b0": 0.0,
+     "b1": 0.0,
+     "b2": 0.0,
+     "b3": 0.0,
+     "b4": 80.0,
+     "b5": 80.0,
+     "b6": 80.0,
+     "b7": 160.0,
+     "b8": 160.0,
+     "b9": 160.0,
+     "b10": 240.0,
+     "b11": 240.0
+    }
+   },
+   "optimized": {
+    "summary": {
+     "steps": 55,
+     "decode_tokens": 230,
+     "decode_ms_per_request": 20.36551739130435,
+     "prefill_chunks": 22,
+     "prefill_chunks_graphed": 22,
+     "prefill_ms_per_full_chunk": 31.453363636363637,
+     "max_step_ms": 177.333,
+     "reused_prompt_tokens": 384,
+     "followers": 2,
+     "copied_tokens": 48
+    },
+    "metrics": {
+     "exact_fraction": 1.0,
+     "makespan_ms": 5415.293424000083,
+     "p95_ttft_ms": 3653.2604290000654,
+     "peak_allocated_mib": 3445.68701171875
+    },
+    "steps": [
+     {
+      "t_ms": 0.745,
+      "decoded": [],
+      "decode_ms": 0.223,
+      "followed": {},
+      "prefill": {
+       "rid": "b0",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 31.679,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 32.952,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 19.898,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.25,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 85.569,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 20.403,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.957,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 136.446,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 20.605,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.658,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 188.28,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 20.776,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 31.659,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 241.106,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 42.089,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.308,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 316.104,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 41.594,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.239,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 387.446,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 42.421,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.52,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 460.897,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 42.463,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 31.317,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 535.027,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2"
+      ],
+      "decode_ms": 63.765,
+      "followed": {},
+      "prefill": {
+       "rid": "b3",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.422,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 631.922,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2"
+      ],
+      "decode_ms": 63.113,
+      "followed": {},
+      "prefill": {
+       "rid": "b3",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 30.819,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 726.452,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3"
+      ],
+      "decode_ms": 83.258,
+      "followed": {},
+      "prefill": {
+       "rid": "b4",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 33.256,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 843.452,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 102.08,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.866,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 978.925,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 102.289,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.273,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1111.997,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 102.241,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.749,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1244.576,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 102.754,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 31.942,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1379.756,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "decode_ms": 122.967,
+      "followed": {},
+      "prefill": {
+       "rid": "b6",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 33.239,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1536.661,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "decode_ms": 123.027,
+      "followed": {},
+      "prefill": {
+       "rid": "b6",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 30.215,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1690.313,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 142.457,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 34.197,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1867.707,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 141.938,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.578,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2039.768,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 142.784,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.005,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2214.116,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 144.507,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.826,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2391.997,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 163.444,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.324,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2556.057,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 162.728,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.288,
+      "reuse": [
+       {
+        "rid": "b8",
+        "kind": "follow",
+        "source": "b0"
+       }
+      ],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 2719.441,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 143.891,
+      "followed": {
+       "b8": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.298,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 2863.91,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 145.466,
+      "followed": {
+       "b8": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.33,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 3010.011,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 144.766,
+      "followed": {
+       "b8": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.496,
+      "reuse": [
+       {
+        "rid": "b9",
+        "kind": "chunks",
+        "source": "b1",
+        "start": 0,
+        "tokens": 256
+       }
+      ],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 3157.417,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 162.482,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.291,
+      "reuse": [
+       {
+        "rid": "b10",
+        "kind": "follow",
+        "source": "b2"
+       }
+      ],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 3320.524,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 142.82,
+      "followed": {
+       "b10": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.571,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 3464.357,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 142.233,
+      "followed": {
+       "b10": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.349,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 3607.291,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 141.382,
+      "followed": {
+       "b10": 7
+      },
+      "prefill": null,
+      "prefill_ms": 0.339,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 3749.373,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 141.422,
+      "followed": {
+       "b10": 1
+      },
+      "prefill": null,
+      "prefill_ms": 0.345,
+      "reuse": [
+       {
+        "rid": "b11",
+        "kind": "chunks",
+        "source": "b3",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 3893.663,
+      "decoded": [
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 138.691,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.35,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 4033.015,
+      "decoded": [
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 139.708,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.374,
+      "reuse": [],
+      "active": 6,
+      "queued": 0
+     },
+     {
+      "t_ms": 4173.435,
+      "decoded": [
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 120.836,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.361,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 4294.943,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 101.135,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.314,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 4396.706,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 100.663,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.329,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 4498.008,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 100.626,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.373,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 4599.356,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 100.391,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.224,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 4700.291,
+      "decoded": [
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 79.965,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.221,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 4780.769,
+      "decoded": [
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 79.998,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.346,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 4861.453,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 62.38,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.687,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 4924.899,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 60.103,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.358,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 4985.679,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 60.539,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.351,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 5046.893,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 60.859,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 1.622,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 5109.929,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 40.357,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.628,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 5151.328,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 40.601,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.44,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 5192.707,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 39.857,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.265,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 5233.156,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 39.878,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.253,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 5273.583,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 39.773,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.287,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 5313.945,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 20.036,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.223,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 5334.494,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 20.008,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.214,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 5354.979,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 19.885,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.198,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 5375.348,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 19.853,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.218,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 5395.694,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 19.864,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.22,
+      "reuse": [],
+      "active": 0,
+      "queued": 0
+     }
+    ],
+    "commit_ms": {
+     "b0": [
+      32.212407000088206,
+      52.52735099998063,
+      105.63071699993998,
+      156.67252799994458,
+      208.67821999991065,
+      282.5268510000569,
+      357.0478449998973,
+      429.342386999906,
+      502.8758769999513,
+      597.9254649998893,
+      694.2400929999621,
+      808.9270689999921,
+      944.8781890000646,
+      1080.3737260000617,
+      1213.4906149999551,
+      1346.5557609999905,
+      1501.9324990000769,
+      1658.9190029999372,
+      1831.9774229998984,
+      2008.8367680000374,
+      2181.797493999966,
+      2357.8906059999554,
+      2554.6782450001047,
+      2717.9877680000573
+     ],
+     "b1": [
+      240.27594299991506,
+      282.5325060000523,
+      357.05341900006715,
+      429.3475469999066,
+      502.88148899994667,
+      597.9342779999115,
+      694.2483729999367,
+      808.9349350000248,
+      944.8844470000495,
+      1080.37987900002,
+      1213.4973289998925,
+      1346.5620629999648,
+      1501.9408400000884,
+      1658.9250550000543,
+      1831.9851500000368,
+      2008.846448999975,
+      2181.8043969999508,
+      2357.896535000009,
+      2554.6839220000948,
+      2717.9967130000477,
+      2862.543073000097,
+      3008.5173459999623,
+      3153.8958890000686,
+      3319.0956299999925
+     ],
+     "b2": [
+      534.2063949999556,
+      597.9363609999382,
+      694.2514970000957,
+      808.937392999951,
+      944.8872499999652,
+      1080.382376999978,
+      1213.499789000025,
+      1346.5643350000391,
+      1501.9431929999882,
+      1658.9273189999858,
+      1831.9874480000635,
+      2008.8601840000138,
+      2181.8077319999247,
+      2357.8991909998877,
+      2554.6860320000633,
+      2717.9988410000533,
+      2862.550932999966,
+      3008.5253939998893,
+      3153.9036589999796,
+      3319.113563999963,
+      3462.4597780000386,
+      3605.809372000067,
+      3747.981659000061,
+      3890.086821000068
+     ],
+     "b3": [
+      725.0558000000638,
+      808.9392379999936,
+      944.8894479999126,
+      1080.3840559999571,
+      1213.5014489999776,
+      1346.579557000041,
+      1501.9453140000678,
+      1658.928995999986,
+      1831.989449000048,
+      2008.8624540001092,
+      2181.8097989998932,
+      2357.9006760000993,
+      2554.6875689999524,
+      2718.0009530000007,
+      2862.554356999908,
+      3008.5278890001064,
+      3153.905926000107,
+      3319.11570200009,
+      3462.4695590000556,
+      3605.8163600000626,
+      3747.9885769998873,
+      3890.0934989999314,
+      4031.6737810001086,
+      4172.001320999925
+     ],
+     "b4": [
+      842.252943999938,
+      944.8916260000715,
+      1080.3856429999996,
+      1213.5039580000466,
+      1346.5811240000676,
+      1501.94687599992,
+      1658.9305019999756,
+      1831.9921509998949,
+      2008.8648240000566,
+      2181.811289000052,
+      2357.902327999909,
+      2554.6892859999843,
+      2718.0031039999903,
+      2862.556318000088,
+      3008.5302859999956,
+      3153.908700000102,
+      3319.117222999921,
+      3462.47276400004,
+      3605.8190960000047,
+      3747.9915900000833,
+      3890.0963179999053,
+      4031.6812619998927,
+      4172.0083969999,
+      4293.53461200003
+     ],
+     "b5": [
+      1378.525214000092,
+      1501.9483409998884,
+      1658.9318819999335,
+      1831.9937500000378,
+      2008.8677999999618,
+      2181.812610999941,
+      2357.903761999978,
+      2554.690565000101,
+      2718.004562000033,
+      2862.557817999914,
+      3008.531949999906,
+      3153.910321000012,
+      3319.1201580000325,
+      3462.4755320000986,
+      3605.821461000005,
+      3747.993648999909,
+      3890.0983569999426,
+      4031.683549000036,
+      4172.010805999889,
+      4293.542321999894,
+      4395.33335200008,
+      4496.656001000019,
+      4597.882920000075,
+      4699.371786000029
+     ],
+     "b6": [
+      1689.124202999892,
+      1831.9951000000856,
+      2008.8697720000255,
+      2181.8139189999783,
+      2357.905198000026,
+      2554.6918659999847,
+      2718.0069440000807,
+      2862.559569000041,
+      3008.533433999901,
+      3153.9122359999965,
+      3319.121421000091,
+      3462.4776159998873,
+      3605.823626000074,
+      3747.995610000089,
+      3890.10207299998,
+      4031.6854870000043,
+      4172.012605999953,
+      4293.544637999958,
+      4395.342449000054,
+      4496.663567000041,
+      4597.889926000107,
+      4699.378225999908,
+      4779.923472000064,
+      4859.96164900007
+     ],
+     "b7": [
+      2390.684728999986,
+      2554.693499999985,
+      2718.009011000049,
+      2862.561299999925,
+      3008.5359380000227,
+      3153.914003999944,
+      3319.1235389999747,
+      3462.480035999988,
+      3605.8256369999526,
+      3747.9984189999414,
+      3890.104206999922,
+      4031.687660999978,
+      4172.01572099998,
+      4293.546838000111,
+      4395.345634000023,
+      4496.6663410000365,
+      4597.892447000049,
+      4699.380758999951,
+      4779.929365000044,
+      4859.971176000045,
+      4922.787048999908,
+      4984.22957799994,
+      5045.399545999999,
+      5106.867467000029
+     ],
+     "b8": [
+      2862.573649000069,
+      2862.575934000006,
+      2862.5772729999426,
+      2862.5782009999057,
+      2862.579070000038,
+      2862.5803590000487,
+      2862.5812499999483,
+      2862.5820150000436,
+      3008.549473999892,
+      3008.5522140000194,
+      3008.553523000046,
+      3008.5545379999985,
+      3008.555543000057,
+      3008.5565379999935,
+      3008.557756000073,
+      3008.558588999904,
+      3153.927749000104,
+      3153.9305629999035,
+      3153.9316210000834,
+      3153.93255999993,
+      3153.933398999925,
+      3153.9341459999832,
+      3153.934898999978,
+      3153.9357009999094
+     ],
+     "b9": [
+      3157.0526680000057,
+      3319.125419000102,
+      3462.481906999983,
+      3605.8282090000375,
+      3748.0005479999363,
+      3890.1059199999963,
+      4031.6894580000735,
+      4172.01758200008,
+      4293.548777000069,
+      4395.347956000023,
+      4496.668297000042,
+      4597.89531399997,
+      4699.382395999919,
+      4779.931231000091,
+      4859.973485999944,
+      4922.794696999972,
+      4984.237486999973,
+      5045.408915000053,
+      5106.877992999898,
+      5149.440722999998,
+      5191.132715000094,
+      5232.148459999962,
+      5272.677494999925,
+      5312.957511999912
+     ],
+     "b10": [
+      3462.4982870000167,
+      3462.5010719998954,
+      3462.502557000107,
+      3462.5041310000597,
+      3462.5053820000176,
+      3462.5073189999966,
+      3462.508516000071,
+      3462.509901999965,
+      3605.838194999933,
+      3605.840968999928,
+      3605.842498999891,
+      3605.844058999992,
+      3605.8453020000343,
+      3605.846591000045,
+      3605.8478370000557,
+      3605.84910700004,
+      3748.0103139998846,
+      3748.013217000107,
+      3748.0146279999644,
+      3748.0159110000386,
+      3748.0172460000176,
+      3748.0186170000707,
+      3748.0198230000497,
+      3890.11734099995
+     ],
+     "b11": [
+      3893.2604290000654,
+      4031.6916239999046,
+      4172.019594999938,
+      4293.551537999974,
+      4395.350225999891,
+      4496.670503999894,
+      4597.8974090000975,
+      4699.384327999951,
+      4779.932899999949,
+      4859.976039000003,
+      4922.797421000041,
+      4984.241251999947,
+      5045.411638999894,
+      5106.880421999904,
+      5149.448443999972,
+      5191.1402180001005,
+      5232.1543549999205,
+      5272.683612000037,
+      5312.963471000103,
+      5333.6980910000875,
+      5354.221221999978,
+      5374.596796000105,
+      5394.914888999892,
+      5415.293424000083
+     ]
+    },
+    "scheduled_arrival_ms": {
+     "b0": 0.0,
+     "b1": 0.0,
+     "b2": 0.0,
+     "b3": 0.0,
+     "b4": 80.0,
+     "b5": 80.0,
+     "b6": 80.0,
+     "b7": 160.0,
+     "b8": 160.0,
+     "b9": 160.0,
+     "b10": 240.0,
+     "b11": 240.0
+    }
+   },
+   "ablation": {
+    "summary": {
+     "steps": 55,
+     "decode_tokens": 230,
+     "decode_ms_per_request": 38.69997391304348,
+     "prefill_chunks": 22,
+     "prefill_chunks_graphed": 0,
+     "prefill_ms_per_full_chunk": 36.74227272727273,
+     "max_step_ms": 368.149,
+     "reused_prompt_tokens": 384,
+     "followers": 2,
+     "copied_tokens": 48
+    },
+    "metrics": {
+     "exact_fraction": 1.0,
+     "makespan_ms": 9742.847172999973,
+     "p95_ttft_ms": 6151.140876999998,
+     "peak_allocated_mib": 3445.64794921875
+    },
+    "steps": [
+     {
+      "t_ms": 0.905,
+      "decoded": [],
+      "decode_ms": 0.35,
+      "followed": {},
+      "prefill": {
+       "rid": "b0",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 42.542,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 44.061,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 33.923,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.351,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 117.678,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 33.715,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.599,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 186.326,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 35.035,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.666,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 254.323,
+      "decoded": [
+       "b0"
+      ],
+      "decode_ms": 34.69,
+      "followed": {},
+      "prefill": {
+       "rid": "b1",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 36.091,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 325.366,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 70.488,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.757,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 436.888,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 72.396,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.625,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 543.182,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 70.187,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.057,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 647.863,
+      "decoded": [
+       "b0",
+       "b1"
+      ],
+      "decode_ms": 76.007,
+      "followed": {},
+      "prefill": {
+       "rid": "b2",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.084,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 758.207,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2"
+      ],
+      "decode_ms": 118.095,
+      "followed": {},
+      "prefill": {
+       "rid": "b3",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.508,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 917.238,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2"
+      ],
+      "decode_ms": 106.739,
+      "followed": {},
+      "prefill": {
+       "rid": "b3",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.454,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1058.797,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3"
+      ],
+      "decode_ms": 140.515,
+      "followed": {},
+      "prefill": {
+       "rid": "b4",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 40.001,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1239.604,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 173.856,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.474,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1453.253,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 174.929,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.032,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1661.54,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 174.656,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 45.36,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1881.998,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4"
+      ],
+      "decode_ms": 178.882,
+      "followed": {},
+      "prefill": {
+       "rid": "b5",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 32.505,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2093.694,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "decode_ms": 207.344,
+      "followed": {},
+      "prefill": {
+       "rid": "b6",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.296,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2340.788,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5"
+      ],
+      "decode_ms": 205.534,
+      "followed": {},
+      "prefill": {
+       "rid": "b6",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 32.247,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2578.895,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 245.474,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.488,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2865.275,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 265.107,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.37,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3164.324,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 250.082,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.524,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3449.485,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6"
+      ],
+      "decode_ms": 252.299,
+      "followed": {},
+      "prefill": {
+       "rid": "b7",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 35.299,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3737.508,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 296.038,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.445,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4034.276,
+      "decoded": [
+       "b0",
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 280.549,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.4,
+      "reuse": [
+       {
+        "rid": "b8",
+        "kind": "follow",
+        "source": "b0"
+       }
+      ],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 4315.561,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 251.655,
+      "followed": {
+       "b8": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.272,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 4567.801,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 251.105,
+      "followed": {
+       "b8": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.4,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 4819.583,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7"
+      ],
+      "decode_ms": 266.152,
+      "followed": {
+       "b8": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.306,
+      "reuse": [
+       {
+        "rid": "b9",
+        "kind": "chunks",
+        "source": "b1",
+        "start": 0,
+        "tokens": 256
+       }
+      ],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 5087.953,
+      "decoded": [
+       "b1",
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 284.924,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.298,
+      "reuse": [
+       {
+        "rid": "b10",
+        "kind": "follow",
+        "source": "b2"
+       }
+      ],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5373.536,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 249.2,
+      "followed": {
+       "b10": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.323,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5623.325,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 249.806,
+      "followed": {
+       "b10": 8
+      },
+      "prefill": null,
+      "prefill_ms": 0.307,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5873.737,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 265.934,
+      "followed": {
+       "b10": 7
+      },
+      "prefill": null,
+      "prefill_ms": 0.327,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 6140.289,
+      "decoded": [
+       "b2",
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9"
+      ],
+      "decode_ms": 249.082,
+      "followed": {
+       "b10": 1
+      },
+      "prefill": null,
+      "prefill_ms": 0.326,
+      "reuse": [
+       {
+        "rid": "b11",
+        "kind": "chunks",
+        "source": "b3",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 6391.52,
+      "decoded": [
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 277.691,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.629,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 6670.234,
+      "decoded": [
+       "b3",
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 367.674,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.475,
+      "reuse": [],
+      "active": 6,
+      "queued": 0
+     },
+     {
+      "t_ms": 7038.756,
+      "decoded": [
+       "b4",
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 274.555,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.36,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 7313.983,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 228.738,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.388,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 7543.419,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 217.096,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.382,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 7761.201,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 219.944,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.415,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 7981.902,
+      "decoded": [
+       "b5",
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 240.253,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.59,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 8223.073,
+      "decoded": [
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 179.176,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.398,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 8402.947,
+      "decoded": [
+       "b6",
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 195.008,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.357,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 8598.646,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 131.427,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.315,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 8730.722,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 161.481,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.591,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 8893.186,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 169.525,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.622,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 9063.783,
+      "decoded": [
+       "b7",
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 142.601,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.52,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 9207.274,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 74.383,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.278,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 9282.216,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 70.481,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.24,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 9353.2,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 70.361,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.221,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 9424.116,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 69.871,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.236,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 9494.498,
+      "decoded": [
+       "b9",
+       "b11"
+      ],
+      "decode_ms": 71.45,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.231,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 9566.431,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 34.455,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.196,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 9601.326,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 35.354,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.221,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 9637.156,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 34.715,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.213,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 9672.331,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 34.908,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.189,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 9707.705,
+      "decoded": [
+       "b11"
+      ],
+      "decode_ms": 35.449,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.193,
+      "reuse": [],
+      "active": 0,
+      "queued": 0
+     }
+    ],
+    "commit_ms": {
+     "b0": [
+      43.526021999923614,
+      77.73969000004399,
+      151.13110299989785,
+      221.08336699989195,
+      288.748675999841,
+      361.11133600002177,
+      472.078270999873,
+      578.1584559999828,
+      688.7074399999165,
+      793.0767189998278,
+      953.0749389998618,
+      1093.0345409997244,
+      1273.642955000014,
+      1489.5695969998997,
+      1696.1677129997952,
+      1917.4037339998904,
+      2128.3622410001044,
+      2374.759439999707,
+      2613.509046999752,
+      2911.2416709999707,
+      3198.703212000055,
+      3484.5350830000825,
+      3772.3626930001046,
+      4068.1515950000176
+     ],
+     "b1": [
+      324.8306559999037,
+      395.57767099995544,
+      509.0258549998907,
+      613.0270989999644,
+      723.5820439998406,
+      835.149150999996,
+      988.3753789999901,
+      1128.3249869998144,
+      1308.240238000053,
+      1524.5706129999235,
+      1731.2351219998163,
+      1951.9643720000204,
+      2162.5875079998877,
+      2409.1470819998904,
+      2648.711275000096,
+      2947.3492399997667,
+      3234.607094999774,
+      3522.379049999927,
+      3807.7505699998255,
+      4102.511682000113,
+      4352.46833400015,
+      4604.019853999944,
+      4854.407068,
+      5122.831778000091
+     ],
+     "b2": [
+      757.6750109999466,
+      875.761668999985,
+      1023.4371940000528,
+      1163.6985259997346,
+      1344.0009810001357,
+      1558.7254040001426,
+      1765.7007960001465,
+      1986.148417000095,
+      2198.0709509998633,
+      2443.2111319997603,
+      2683.3123129999876,
+      2982.8496420000192,
+      3269.9010739997902,
+      3556.9967490000636,
+      3842.517912999938,
+      4137.37763600011,
+      4388.605355999971,
+      4639.980268999807,
+      4888.992692000102,
+      5158.081178999964,
+      5409.649009000077,
+      5657.889460999741,
+      5908.770885999729,
+      6175.661518999732
+     ],
+     "b3": [
+      1058.0076199998985,
+      1198.9748440000767,
+      1378.2848229998308,
+      1592.891077999866,
+      1799.883882999893,
+      2026.3160240001525,
+      2232.444731999749,
+      2476.695137999741,
+      2718.6531170000308,
+      3024.3480300000556,
+      3305.156148000151,
+      3591.620060999958,
+      3876.874458999737,
+      4172.2383669998635,
+      4423.856713000077,
+      4675.791629999821,
+      4924.002287999883,
+      5193.453235000106,
+      5444.837600000028,
+      5692.513507000058,
+      5944.302706000144,
+      6210.635681999975,
+      6427.310501999727,
+      6729.055056000107
+     ],
+     "b4": [
+      1239.0033299998322,
+      1413.1079809999392,
+      1627.8008999997837,
+      1835.6804059999376,
+      2060.44453100003,
+      2266.356106999865,
+      2512.568738000027,
+      2753.7916359997325,
+      3059.698727000068,
+      3341.040643999804,
+      3630.8308200000283,
+      3916.46319199981,
+      4206.854433999979,
+      4458.957888999976,
+      4711.4011720000235,
+      4965.093041999808,
+      5228.938975999881,
+      5479.17992299972,
+      5728.044498000145,
+      5979.286273000071,
+      6246.532786999978,
+      6462.547804999758,
+      6784.679793000123,
+      7091.195418000098
+     ],
+     "b5": [
+      2092.999347999921,
+      2300.444041999981,
+      2546.007269999791,
+      2788.925489000121,
+      3094.0322129999913,
+      3377.522970999962,
+      3666.2102649997905,
+      3963.9940600000045,
+      4242.006851000042,
+      4495.70962100006,
+      4747.687355999915,
+      5014.011585999924,
+      5263.294049999786,
+      5516.197051999825,
+      5763.21774500002,
+      6031.42584599982,
+      6281.4829039998585,
+      6498.092267999709,
+      6837.554042999727,
+      7136.300958999982,
+      7359.580347999781,
+      7586.6290809999555,
+      7804.930889999923,
+      8031.441503999758
+     ],
+     "b6": [
+      2578.269520000049,
+      2823.843981999744,
+      3129.6427920001406,
+      3413.714925000022,
+      3701.0457890000907,
+      3998.050793999937,
+      4276.715443999819,
+      4531.682923000062,
+      4782.364068999868,
+      5050.293445000079,
+      5298.02033299984,
+      5551.634316999753,
+      5799.157812999965,
+      6068.746778999866,
+      6317.38468399999,
+      6535.730422000142,
+      6882.439434999924,
+      7180.107682999733,
+      7403.162688000066,
+      7630.1651740000125,
+      7848.571511000046,
+      8075.628784999935,
+      8265.747637999993,
+      8456.420163000075
+     ],
+     "b7": [
+      3736.361881999983,
+      4032.813781999721,
+      4314.094226999714,
+      4566.481952999766,
+      4818.114899999728,
+      5084.970849000001,
+      5335.286430999986,
+      5586.730102999809,
+      5836.664871999801,
+      6103.902977999951,
+      6353.457543999866,
+      6571.940447000088,
+      6934.057142999791,
+      7225.213468999755,
+      7447.2826830001395,
+      7673.2820910001465,
+      7893.382847999874,
+      8125.494116000027,
+      8308.154144000127,
+      8501.170461000129,
+      8642.599458999939,
+      8782.329323999875,
+      8944.79770299995,
+      9125.987212999917
+     ],
+     "b8": [
+      4566.498405999937,
+      4566.500999999789,
+      4566.502390000096,
+      4566.503232999821,
+      4566.504247000012,
+      4566.505534000044,
+      4566.5064390000225,
+      4566.507457999705,
+      4818.132006999804,
+      4818.134663999899,
+      4818.135869999878,
+      4818.13678799972,
+      4818.137706000016,
+      4818.138744999942,
+      4818.140001999836,
+      4818.140884000059,
+      5084.987106999961,
+      5084.990031999951,
+      5084.991289999834,
+      5084.992215000057,
+      5084.993381000004,
+      5084.994207999898,
+      5084.994972000004,
+      5084.996091999983
+     ],
+     "b9": [
+      5087.563606999993,
+      5372.142942999744,
+      5622.015039999951,
+      5872.385980999752,
+      6138.933278999957,
+      6388.662093999756,
+      6606.973960999767,
+      6984.220144000119,
+      7268.75089799978,
+      7490.780954999991,
+      7716.72697699978,
+      7937.3988269999245,
+      8175.960109999778,
+      8351.677189999918,
+      8547.760389999894,
+      8686.100118000013,
+      8835.980332999952,
+      9001.247428999704,
+      9163.125608999962,
+      9246.476337999866,
+      9316.58114899983,
+      9388.647346999733,
+      9459.209496999847,
+      9531.697898999937
+     ],
+     "b10": [
+      5622.0296279998365,
+      5622.0320070001435,
+      5622.0333920000485,
+      5622.0343330001015,
+      5622.035150000102,
+      5622.0366779998585,
+      5622.037545999774,
+      5622.038307999901,
+      5872.400703000039,
+      5872.403322000082,
+      5872.404433000156,
+      5872.405282999807,
+      5872.406159000093,
+      5872.406971000146,
+      5872.4077580000085,
+      5872.408516999712,
+      6138.949657000012,
+      6138.952217999758,
+      6138.953436000065,
+      6138.954302999991,
+      6138.955308999812,
+      6138.956443000097,
+      6138.957302000108,
+      6388.676498999757
+     ],
+     "b11": [
+      6391.140876999998,
+      6668.408851000095,
+      7037.126275999981,
+      7312.563008999859,
+      7541.969055999743,
+      7759.781465999822,
+      7980.365203000019,
+      8221.20753099989,
+      8401.450294999904,
+      8597.197679000146,
+      8729.429077000077,
+      8891.424701999767,
+      9059.926571999767,
+      9205.683769999723,
+      9281.12726099971,
+      9352.265257,
+      9423.210588000074,
+      9493.605591999767,
+      9565.504038999734,
+      9600.554592999742,
+      9636.323426999752,
+      9671.51818100001,
+      9706.933805000062,
+      9742.847172999973
+     ]
+    },
+    "scheduled_arrival_ms": {
+     "b0": 0.0,
+     "b1": 0.0,
+     "b2": 0.0,
+     "b3": 0.0,
+     "b4": 80.0,
+     "b5": 80.0,
+     "b6": 80.0,
+     "b7": 160.0,
+     "b8": 160.0,
+     "b9": 160.0,
+     "b10": 240.0,
+     "b11": 240.0
+    }
+   }
+  },
+  "pressure": {
+   "baseline": {
+    "summary": {
+     "steps": 67,
+     "decode_tokens": 308,
+     "decode_ms_per_request": 37.89185714285715,
+     "prefill_chunks": 52,
+     "prefill_chunks_graphed": 0,
+     "prefill_ms_per_full_chunk": 37.40794230769231,
+     "max_step_ms": 435.703,
+     "reused_prompt_tokens": 0,
+     "followers": 0,
+     "copied_tokens": 0
+    },
+    "metrics": {
+     "exact_fraction": 1.0,
+     "makespan_ms": 13650.843842000086,
+     "p95_ttft_ms": 12236.678909999991,
+     "peak_allocated_mib": 3446.28125,
+     "p95_worst_gap_ms": 436.9942920002359
+    },
+    "steps": [
+     {
+      "t_ms": 0.748,
+      "decoded": [],
+      "decode_ms": 0.341,
+      "followed": {},
+      "prefill": {
+       "rid": "s0",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 44.329,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 45.715,
+      "decoded": [
+       "s0"
+      ],
+      "decode_ms": 34.462,
+      "followed": {},
+      "prefill": {
+       "rid": "s1",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 40.147,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 120.598,
+      "decoded": [
+       "s0",
+       "s1"
+      ],
+      "decode_ms": 75.068,
+      "followed": {},
+      "prefill": {
+       "rid": "s2",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 43.813,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 239.976,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2"
+      ],
+      "decode_ms": 104.619,
+      "followed": {},
+      "prefill": {
+       "rid": "s3",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 40.274,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 385.221,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 152.157,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.093,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 576.833,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 136.826,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.034,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 747.004,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 138.655,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.539,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 918.658,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 135.636,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.549,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1087.171,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 136.157,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.664,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1258.576,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 137.192,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.009,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1430.331,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 185.813,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.105,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1656.775,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 173.648,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 35.837,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1866.664,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 179.648,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.447,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2079.175,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 170.988,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 32.771,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2283.269,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 171.326,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.404,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2489.351,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 187.53,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.121,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2711.405,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 212.916,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.557,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2964.594,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 216.741,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.222,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3216.187,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 215.08,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.774,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3465.615,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 227.284,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.644,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3728.22,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 217.85,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.454,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3981.076,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 217.639,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.785,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4234.135,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 243.139,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 39.44,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4517.188,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 257.297,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.466,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4808.421,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 253.344,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.479,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5095.973,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 311.95,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 50.417,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5459.049,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 295.478,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 42.47,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5797.671,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 277.663,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 42.555,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 6118.454,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 306.862,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 50.686,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 6476.672,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 320.486,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 41.575,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 6839.474,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 389.753,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 45.95,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 7276.012,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 335.081,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 51.625,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 7663.387,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 224.209,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.006,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 7922.148,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 214.334,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 35.294,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 8172.254,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 253.682,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.368,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 8466.885,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 249.107,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.198,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 8749.711,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 265.359,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.17,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 9049.834,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 210.294,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.195,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 9294.858,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 210.002,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.611,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 9538.917,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 217.371,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.536,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 9791.324,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 267.07,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.197,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 10099.228,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 252.121,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 35.228,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 10387.161,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 251.921,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.876,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 10673.567,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 210.732,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 48.374,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 10933.123,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 210.196,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.67,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 11184.509,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 211.078,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 33.44,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 11429.38,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 243.227,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 38.719,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 11711.787,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 266.038,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.927,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 12012.39,
+      "decoded": [
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 208.131,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.111,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 12254.106,
+      "decoded": [
+       "s2",
+       "s3",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 141.981,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.521,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 12430.036,
+      "decoded": [
+       "s3",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 104.51,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.141,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 12569.147,
+      "decoded": [
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 69.71,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 33.396,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 12672.527,
+      "decoded": [
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 104.425,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.184,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 12777.371,
+      "decoded": [
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 105.612,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.188,
+      "reuse": [],
+      "active": 3,
+      "queued": 0
+     },
+     {
+      "t_ms": 12883.408,
+      "decoded": [
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 121.64,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.418,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13005.95,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 72.7,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.197,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13079.089,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 68.757,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.181,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13148.257,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 70.192,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.289,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13219.008,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 74.691,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.234,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13294.196,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 70.217,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.29,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13364.988,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 69.996,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.196,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13435.51,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 34.625,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.214,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13470.653,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 34.61,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.244,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13505.844,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 35.935,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.227,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13542.253,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 36.536,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.248,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13579.282,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 35.917,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.182,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13615.631,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 35.478,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.199,
+      "reuse": [],
+      "active": 0,
+      "queued": 0
+     }
+    ],
+    "commit_ms": {
+     "s0": [
+      45.117124000171316,
+      79.92546900004527,
+      154.99292999993486,
+      275.2812809999341,
+      420.7657179999842,
+      610.6291520000013,
+      781.254588000138,
+      952.4244929998531,
+      1120.9802710000076,
+      1292.9798599998321,
+      1464.9949859999651,
+      1691.1277210001572,
+      1901.6305069999362,
+      2112.8619149999395,
+      2316.9887069998367,
+      2536.798439999984,
+      2747.39720100024,
+      3001.7177109998556,
+      3253.689343000133,
+      3500.727789999928,
+      3764.602993000153,
+      4023.375297000257,
+      4269.910307999908,
+      4551.282426999933,
+      4843.453134999891,
+      5138.706775000173,
+      5507.342916000198,
+      5842.260425999939,
+      6162.166772000091,
+      6521.059658000013,
+      6895.867062999969,
+      7332.861355000205,
+      7697.63085500017,
+      7957.589425000151,
+      8207.408923000003,
+      8502.000789000249,
+      8784.975939000105,
+      9084.60984400017,
+      9329.179995000231,
+      9574.861240000246,
+      9826.41781700022,
+      10134.367237999868,
+      10422.77465699999,
+      10708.72757899997,
+      10967.049793000115,
+      11219.994697999937,
+      11464.013197999975,
+      11747.029927999847
+     ],
+     "s1": [
+      120.06755099992006,
+      195.3445379999721,
+      310.08093399987047,
+      465.4928730001302,
+      644.7178299999905,
+      815.4311670000425,
+      985.9805290002441,
+      1154.7864859999208,
+      1326.5156279999246,
+      1512.990868000088,
+      1725.5469460001223,
+      1936.047285999848,
+      2146.491137999874,
+      2350.8789870002147,
+      2572.451059999821,
+      2783.068969999931,
+      3041.472515999885,
+      3288.6288069998955,
+      3535.920340999837,
+      3800.510380000105,
+      4059.039603000201,
+      4304.74653400006,
+      4594.141366000258,
+      4880.462949000048,
+      5196.351191999838,
+      5551.572795000084,
+      5888.968835000014,
+      6205.14733400023,
+      6565.095651999854,
+      6962.353046999851,
+      7391.608458000064,
+      7732.061364999936,
+      7992.558422999991,
+      8245.200458,
+      8539.066408000053,
+      8821.225673999834,
+      9119.49912,
+      9364.73419899994,
+      9612.577553999927,
+      9868.571559999964,
+      10169.88942800026,
+      10457.710458999827,
+      10743.040987999848,
+      11002.936463999959,
+      11254.319078000208,
+      11498.694555999919,
+      11781.652394000048,
+      12047.024710000187
+     ],
+     "s2": [
+      238.93547800025772,
+      344.2274990002261,
+      502.277499000229,
+      680.0002840000161,
+      850.875490999897,
+      1020.4832969998279,
+      1188.4047270000337,
+      1361.2206570001035,
+      1546.74784000008,
+      1761.1142659998222,
+      1971.1606949999805,
+      2179.8506079999243,
+      2384.905647999858,
+      2606.7171969998526,
+      2817.875334999826,
+      3076.3056810001217,
+      3324.6729080001387,
+      3585.1157520000925,
+      3835.768949999874,
+      4093.6159420002696,
+      4338.693671999863,
+      4633.979422000266,
+      4914.602482000191,
+      5254.927594000037,
+      5595.899242000087,
+      5933.765803999904,
+      6249.567433000266,
+      6608.750911000243,
+      7020.319118999851,
+      7443.6104010001145,
+      7767.933003000053,
+      8028.176597999845,
+      8282.644683999933,
+      8574.431958999867,
+      8867.901702999916,
+      9154.200094999851,
+      9399.401599000157,
+      9648.494869999922,
+      9912.064501000259,
+      10205.77264700023,
+      10494.768290000138,
+      10778.68109300016,
+      11041.35870600021,
+      11290.57459400019,
+      11532.469449000018,
+      11817.935795000267,
+      12082.224095000129,
+      12290.829812000084
+     ],
+     "s3": [
+      384.54568199995265,
+      536.9390420000855,
+      713.3455080002022,
+      884.9869199998466,
+      1053.8034010000956,
+      1222.7272929999344,
+      1395.040911000251,
+      1580.6419230002575,
+      1795.3207810001004,
+      2010.44214500007,
+      2213.540087000183,
+      2419.041374000244,
+      2641.6947749999053,
+      2853.090304000034,
+      3110.8688760000405,
+      3360.320093000155,
+      3619.99155400008,
+      3874.1127600001164,
+      4127.99231200006,
+      4373.217274000126,
+      4668.582676999904,
+      4949.790298000153,
+      5309.19411800005,
+      5645.631414000036,
+      5979.186825999932,
+      6292.633322000256,
+      6652.1004930000345,
+      7082.6067930001955,
+      7497.335265999936,
+      7813.795154000218,
+      8063.8721129998885,
+      8317.746757999885,
+      8609.192168999925,
+      8904.57969299996,
+      9189.092318999883,
+      9434.290066999893,
+      9683.14089400019,
+      9947.12071999993,
+      10240.755872000136,
+      10530.205818000013,
+      10813.189882000188,
+      11075.635980000243,
+      11324.97402900026,
+      11567.454947999977,
+      11852.650316000108,
+      12116.057027999886,
+      12325.985124999988,
+      12464.801408999847
+     ],
+     "p0": [
+      1429.0138989999832,
+      1615.419951000149,
+      1829.8206919998847,
+      2045.7659310000054,
+      2249.710395999955,
+      2454.1661480002404,
+      2676.3192640000852,
+      2889.3397350002488,
+      3145.593339000243,
+      3395.5249870000443,
+      3656.071944999894,
+      3909.9326460000157,
+      4162.883298999986,
+      4407.563956000104,
+      4703.514510999867,
+      4984.651141000086
+     ],
+     "p1": [
+      2710.400388999915,
+      2923.617642999943,
+      3180.63777999987,
+      3430.542329000218,
+      3692.1611259999736,
+      3945.3441549999297,
+      4197.980527000254,
+      4442.217282999991,
+      4738.112700999864,
+      5025.942808999844,
+      5358.866082000077,
+      5709.098570000151,
+      6030.859512000006,
+      6335.367123000196,
+      6695.335267000246,
+      7134.736641000018
+     ],
+     "p2": [
+      4232.765483000094,
+      4476.578036999854,
+      4773.774736000178,
+      5061.030275000121,
+      5407.130228999904,
+      5753.7773009999,
+      6074.578464999831,
+      6379.739367000184,
+      6745.532698000261,
+      7184.392098999979,
+      7553.169527000136,
+      7850.100529999963,
+      8099.520243999905,
+      8353.365852000024,
+      8645.076538000012,
+      8939.136398999835
+     ],
+     "p3": [
+      6117.088986999988,
+      6424.530679999862,
+      6796.408639000219,
+      7228.458794999824,
+      7610.3027690001,
+      7886.822576000213,
+      8135.704027999964,
+      8389.498271999855,
+      8680.55440199987,
+      8973.37085900017,
+      9223.939111000163,
+      9469.30311799997,
+      9720.153108999966,
+      9982.398360999923,
+      10278.56001500004,
+      10566.054999000244
+     ],
+     "p4": [
+      8171.048513000187,
+      8425.191829000141,
+      8715.281024999967,
+      9014.254043000165,
+      9259.414168000148,
+      9504.162026999893,
+      9755.568640000092,
+      10023.103079000066,
+      10314.216093000141,
+      10602.239117999943,
+      10847.945387999971,
+      11109.324307999941,
+      11360.063508000167,
+      11602.80971100019,
+      11887.972010999874,
+      12150.519405000068
+     ],
+     "p5": [
+      9790.108830999998,
+      10057.70676200018,
+      10350.61536100011,
+      10638.327084000139,
+      10883.633662000193,
+      11142.73873000002,
+      11394.902393999928,
+      11637.604642000042,
+      11930.19358399988,
+      12185.444307000125,
+      12361.242635000053,
+      12499.612506000176,
+      12603.851591999955,
+      12707.014350000009,
+      12812.606748000235,
+      12920.255062000251
+     ],
+     "p6": [
+      11428.376715000013,
+      11671.856960000241,
+      11977.137974000016,
+      12220.04022300007,
+      12395.695410999906,
+      12534.044581000217,
+      12638.551050999922,
+      12741.56218600001,
+      12847.389958999884,
+      12955.729454999982,
+      13044.040430000223,
+      13113.71420200021,
+      13182.68301299986,
+      13255.290138999953,
+      13328.710712999964,
+      13399.819723999826
+     ],
+     "p7": [
+      12671.960190999926,
+      12776.689970999996,
+      12882.717091999893,
+      13004.498243999933,
+      13078.352632000133,
+      13147.59291900009,
+      13217.875026999991,
+      13293.25976500013,
+      13364.05192400025,
+      13434.683848000077,
+      13469.844713999919,
+      13504.943487000219,
+      13541.428150000229,
+      13578.460414999881,
+      13614.944270000251,
+      13650.843842000086
+     ]
+    },
+    "scheduled_arrival_ms": {
+     "s0": 0.0,
+     "s1": 0.0,
+     "s2": 0.0,
+     "s3": 0.0,
+     "p0": 275.2812809999341,
+     "p1": 275.2812809999341,
+     "p2": 315.2812809999341,
+     "p3": 315.2812809999341,
+     "p4": 375.2812809999341,
+     "p5": 375.2812809999341,
+     "p6": 435.2812809999341,
+     "p7": 435.2812809999341
+    }
+   },
+   "optimized": {
+    "summary": {
+     "steps": 63,
+     "decode_tokens": 308,
+     "decode_ms_per_request": 20.855376623376625,
+     "prefill_chunks": 48,
+     "prefill_chunks_graphed": 48,
+     "prefill_ms_per_full_chunk": 31.650958333333335,
+     "max_step_ms": 182.63600000000002,
+     "reused_prompt_tokens": 512,
+     "followers": 0,
+     "copied_tokens": 0
+    },
+    "metrics": {
+     "exact_fraction": 1.0,
+     "makespan_ms": 7980.491605000225,
+     "p95_ttft_ms": 6859.643895000172,
+     "peak_allocated_mib": 3547.771484375,
+     "p95_worst_gap_ms": 181.5292309997858
+    },
+    "steps": [
+     {
+      "t_ms": 0.814,
+      "decoded": [],
+      "decode_ms": 0.239,
+      "followed": {},
+      "prefill": {
+       "rid": "s0",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 31.585,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 32.976,
+      "decoded": [
+       "s0"
+      ],
+      "decode_ms": 19.952,
+      "followed": {},
+      "prefill": {
+       "rid": "s1",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 33.009,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 86.234,
+      "decoded": [
+       "s0",
+       "s1"
+      ],
+      "decode_ms": 39.933,
+      "followed": {},
+      "prefill": {
+       "rid": "s2",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.988,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 159.403,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2"
+      ],
+      "decode_ms": 58.871,
+      "followed": {},
+      "prefill": {
+       "rid": "s3",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.542,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 251.251,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 78.202,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 33.243,
+      "reuse": [],
+      "active": 6,
+      "queued": 0
+     },
+     {
+      "t_ms": 368.213,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 76.961,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.138,
+      "reuse": [
+       {
+        "rid": "p2",
+        "kind": "chunks",
+        "source": "s0",
+        "start": 0,
+        "tokens": 128
+       },
+       {
+        "rid": "p3",
+        "kind": "chunks",
+        "source": "s1",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 474.686,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 79.397,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.381,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 584.776,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 78.85,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.48,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 694.403,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 79.246,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.39,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 805.369,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 78.991,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.341,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 916.994,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 100.868,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.28,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1050.435,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 100.751,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.895,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1181.375,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 102.756,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.678,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1315.172,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 101.376,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.702,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1447.605,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 102.573,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.826,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1582.341,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 102.125,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.327,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1717.066,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 123.753,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.878,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1870.989,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 124.132,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.84,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2026.31,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 124.279,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.714,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2181.607,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 123.991,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.397,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2338.503,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 124.488,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 33.273,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2496.564,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 146.889,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.771,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2673.531,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 146.078,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.869,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2850.794,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 146.532,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.726,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3029.385,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 146.99,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.216,
+      "reuse": [
+       {
+        "rid": "p4",
+        "kind": "chunks",
+        "source": "s2",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 3210.329,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 123.165,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.816,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 3366.658,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 146.466,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.258,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 3543.722,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 146.457,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.685,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 3721.185,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 147.048,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.633,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 3900.227,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 146.234,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.545,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 4079.353,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 147.267,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.723,
+      "reuse": [
+       {
+        "rid": "p5",
+        "kind": "chunks",
+        "source": "s3",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 4261.114,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 145.473,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.154,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 4437.082,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 147.074,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.674,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 4615.243,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 145.813,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.983,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 4793.373,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 146.145,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.347,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 4972.216,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 148.11,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 34.526,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5155.669,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 146.117,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 33.52,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5336.163,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 146.151,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 29.353,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5512.167,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 146.141,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.023,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5689.828,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 147.143,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.725,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 5869.137,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 147.435,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.524,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 6049.666,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 124.689,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 32.684,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 6207.816,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 146.224,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 0,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 32.946,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 6387.68,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 146.153,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 128,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 30.509,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 6565.204,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 146.886,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 256,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.112,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 6743.996,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 146.933,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 384,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.881,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 6923.498,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 124.574,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 512,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": false
+      },
+      "prefill_ms": 31.879,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 7080.521,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 124.638,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 640,
+       "tokens": 128,
+       "path": "graph",
+       "first_token": true
+      },
+      "prefill_ms": 33.257,
+      "reuse": [],
+      "active": 6,
+      "queued": 0
+     },
+     {
+      "t_ms": 7239.088,
+      "decoded": [
+       "s1",
+       "s2",
+       "s3",
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 127.319,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.486,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 7367.237,
+      "decoded": [
+       "s2",
+       "s3",
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 107.162,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.554,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 7475.332,
+      "decoded": [
+       "s3",
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 87.665,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.325,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 7563.712,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 46.361,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.426,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 7610.871,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 45.612,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.238,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 7657.021,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 45.574,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.423,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 7703.336,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 45.523,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.283,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 7749.415,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 45.194,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.292,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 7795.222,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 45.279,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.222,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 7841.02,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 23.065,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.209,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 7864.556,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 22.979,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.215,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 7888.022,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 22.846,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.209,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 7911.337,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 22.897,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.185,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 7934.685,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 22.88,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.232,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 7958.076,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 22.78,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.263,
+      "reuse": [],
+      "active": 0,
+      "queued": 0
+     }
+    ],
+    "commit_ms": {
+     "s0": [
+      32.2933280003781,
+      52.65663600039261,
+      125.90979800006608,
+      217.9290240001137,
+      329.1374310001629,
+      444.83589600031337,
+      553.7923790002424,
+      663.3639010001389,
+      773.3907390002059,
+      884.0598850001697,
+      1017.5646420002522,
+      1150.9136660001786,
+      1283.7607800001933,
+      1416.2389580001218,
+      1549.7936430001573,
+      1684.1536200004157,
+      1840.486650999992,
+      1994.778984000277,
+      2150.2962040003695,
+      2305.3088990000106,
+      2462.309172999994,
+      2642.858527000044,
+      2819.3070460001763,
+      2996.959822000008,
+      3176.0574190002444,
+      3333.1920930004344,
+      3512.741948000439,
+      3689.721202000328,
+      3867.8227480004352,
+      4046.013917000437,
+      4226.295175000359,
+      4406.18282000014,
+      4583.752034000099,
+      4760.658162000254,
+      4939.106518000244,
+      5119.458376000239,
+      5300.987607000025,
+      5481.550206000065,
+      5657.591179000065,
+      5836.447539000346,
+      6016.0611720002635,
+      6173.575648000224,
+      6353.231305000008,
+      6533.02555900018,
+      6711.240235000332,
+      6890.081741000358,
+      7047.347592000278,
+      7204.304052000225
+     ],
+     "s1": [
+      85.59237900044536,
+      125.91398700033096,
+      217.9449720001685,
+      329.1423950004173,
+      444.84073600006013,
+      553.796369000338,
+      663.3678960001816,
+      773.3957550003652,
+      884.0644630004135,
+      1017.5685970002633,
+      1150.9175910000522,
+      1283.767024000099,
+      1416.2437480003973,
+      1549.7982880001473,
+      1684.158502000173,
+      1840.4923699999927,
+      1994.783665000341,
+      2150.3000960001373,
+      2305.313268000191,
+      2462.3158800000056,
+      2642.864049000309,
+      2819.313140000304,
+      2996.9649130002836,
+      3176.0642860003827,
+      3333.19680600016,
+      3512.7472070003023,
+      3689.7266450000643,
+      3867.8285180003513,
+      4046.019190000152,
+      4226.300635000371,
+      4406.18946900031,
+      4583.758708000005,
+      4760.663749000287,
+      4939.112138000382,
+      5119.469048000155,
+      5300.996575000227,
+      5481.558199000119,
+      5657.598469000277,
+      5836.454438000146,
+      6016.06924700036,
+      6173.583811000299,
+      6353.241744000115,
+      6533.03517500035,
+      6711.250282000037,
+      6890.091061000021,
+      7047.355019000406,
+      7204.316349000237,
+      7365.5852620004225
+     ],
+     "s2": [
+      158.89890800008288,
+      217.94704900003126,
+      329.14411600040694,
+      444.8432170001979,
+      553.7976049999997,
+      663.3692690002135,
+      773.397156000101,
+      884.0676890004033,
+      1017.5702420001471,
+      1150.9188740001264,
+      1283.7696810001944,
+      1416.2457550000909,
+      1549.8000120001052,
+      1684.1604310002367,
+      1840.494246000162,
+      1994.7874800000136,
+      2150.302481000381,
+      2305.315525000424,
+      2462.3186310000165,
+      2642.866724000214,
+      2819.315605000156,
+      2996.967350000432,
+      3176.066467000055,
+      3333.2000100003825,
+      3512.749105000239,
+      3689.7538310004165,
+      3867.830289000267,
+      4046.0209230000146,
+      4226.30231400035,
+      4406.191885000226,
+      4583.760456000164,
+      4760.6665950002025,
+      4939.114131000224,
+      5119.471710000198,
+      5300.999245000185,
+      5481.560688000172,
+      5657.600661000288,
+      5836.456579000242,
+      6016.07132800018,
+      6173.588306000056,
+      6353.2444880002,
+      6533.037895000234,
+      6711.253140000281,
+      6890.093959000296,
+      7047.357620000184,
+      7204.319197000132,
+      7365.594880000117,
+      7473.57576100012
+     ],
+     "s3": [
+      250.50638300035644,
+      329.1452340004071,
+      444.8445090001769,
+      553.7991480000528,
+      663.3702700000867,
+      773.3981650003443,
+      884.0687470001285,
+      1017.5720110000839,
+      1150.919941000211,
+      1283.7716779999937,
+      1416.2469720004083,
+      1549.8012100001688,
+      1684.1616680003426,
+      1840.495545000067,
+      1994.7887100001935,
+      2150.304851000328,
+      2305.316674000096,
+      2462.3200670002916,
+      2642.868228000225,
+      2819.317023000167,
+      2996.9688940000196,
+      3176.067873000193,
+      3333.2014860002346,
+      3512.7522130001125,
+      3689.7557010001947,
+      3867.83170300032,
+      4046.0224450002897,
+      4226.303564000318,
+      4406.1939690000145,
+      4583.761983000386,
+      4760.668082000393,
+      4939.11719100015,
+      5119.475156000135,
+      5301.001641000312,
+      5481.562848000067,
+      5657.602596000288,
+      5836.458774000221,
+      6016.07317800017,
+      6173.590609000257,
+      6353.249152000444,
+      6533.040290000372,
+      6711.256108000271,
+      6890.096391000043,
+      7047.359920000417,
+      7204.322071000206,
+      7365.597682000043,
+      7473.585586000354,
+      7562.257022000267
+     ],
+     "p0": [
+      916.4115460002904,
+      1017.5730690002638,
+      1150.9216270001161,
+      1283.773296000163,
+      1416.2480950003555,
+      1549.8025020001478,
+      1684.1628850002053,
+      1840.4967620003845,
+      1994.7900970000774,
+      2150.3061600001274,
+      2305.3191110002444,
+      2462.321625000186,
+      2642.8699269999925,
+      2819.318582000051,
+      2996.970414000316,
+      3176.069337000172
+     ],
+     "p1": [
+      1716.4761900003214,
+      1840.4978550001942,
+      1994.7920910003631,
+      2150.3072610003073,
+      2305.320337000012,
+      2462.322943000345,
+      2642.87137600013,
+      2819.3200050000087,
+      2996.971828000369,
+      3176.0709060004046,
+      3333.2028760000867,
+      3512.753822000377,
+      3689.759028000026,
+      3867.8334240003096,
+      4046.0242380004274,
+      4226.305145000424
+     ],
+     "p2": [
+      2495.7620920004047,
+      2642.8727380002783,
+      2819.321384000432,
+      2996.9741080003587,
+      3176.072397000098,
+      3333.2045350002772,
+      3512.755527000081,
+      3689.7611510003117,
+      3867.8349280003204,
+      4046.0258620000786,
+      4226.306633000149,
+      4406.196211000406,
+      4583.763271000407,
+      4760.6695970002875,
+      4939.118691000203,
+      5119.479274000241
+     ],
+     "p3": [
+      3365.983903000142,
+      3512.756793000335,
+      3689.7627730004388,
+      3867.8369720000774,
+      4046.027012000195,
+      4226.307832000202,
+      4406.198234000385,
+      4583.764731000429,
+      4760.671219000415,
+      4939.120187000299,
+      5119.481995000115,
+      5301.003716000196,
+      5481.565189000321,
+      5657.604636000087,
+      5836.460892000105,
+      6016.075122000075
+     ],
+     "p4": [
+      4259.03194600005,
+      4406.199907000428,
+      4583.765720000429,
+      4760.673357000087,
+      4939.121642000373,
+      5119.48389600002,
+      5301.006033000249,
+      5481.567441000152,
+      5657.606558000225,
+      5836.462864000168,
+      6016.077421000318,
+      6173.592801000268,
+      6353.251302000444,
+      6533.044047000203,
+      6711.259270000028,
+      6890.09915600036
+     ],
+     "p5": [
+      5154.008814999997,
+      5301.008005000313,
+      5481.569254000078,
+      5657.609386000331,
+      5836.464708000221,
+      6016.079302000435,
+      6173.595363999993,
+      6353.253858000244,
+      6533.04689100014,
+      6711.262067999996,
+      6890.101876000244,
+      7047.362274000079,
+      7204.324459000418,
+      7365.599645000202,
+      7473.588608000227,
+      7562.263967000035
+     ],
+     "p6": [
+      6206.295812000008,
+      6353.255993000403,
+      6533.049346000098,
+      6711.2641200001235,
+      6890.10459300016,
+      7047.364610000386,
+      7204.327126000408,
+      7365.602650000255,
+      7473.591418000069,
+      7562.266546000046,
+      7609.336412000175,
+      7655.86602600024,
+      7701.841707000312,
+      7748.245484000108,
+      7794.067108000036,
+      7839.99276700024
+     ],
+     "p7": [
+      7237.572919000286,
+      7365.604662000351,
+      7473.595695000313,
+      7562.268179000057,
+      7609.34326800043,
+      7655.873514000177,
+      7701.855183000134,
+      7748.253433000173,
+      7794.074254000407,
+      7839.999675000399,
+      7863.679072000195,
+      7887.176791000002,
+      7910.5043350000415,
+      7933.910340000239,
+      7957.169699000133,
+      7980.491605000225
+     ]
+    },
+    "scheduled_arrival_ms": {
+     "s0": 0.0,
+     "s1": 0.0,
+     "s2": 0.0,
+     "s3": 0.0,
+     "p0": 217.9290240001137,
+     "p1": 217.9290240001137,
+     "p2": 257.9290240001137,
+     "p3": 257.9290240001137,
+     "p4": 317.9290240001137,
+     "p5": 317.9290240001137,
+     "p6": 377.9290240001137,
+     "p7": 377.9290240001137
+    }
+   },
+   "ablation": {
+    "summary": {
+     "steps": 63,
+     "decode_tokens": 308,
+     "decode_ms_per_request": 37.92359090909091,
+     "prefill_chunks": 48,
+     "prefill_chunks_graphed": 0,
+     "prefill_ms_per_full_chunk": 37.607125,
+     "max_step_ms": 437.702,
+     "reused_prompt_tokens": 512,
+     "followers": 0,
+     "copied_tokens": 0
+    },
+    "metrics": {
+     "exact_fraction": 1.0,
+     "makespan_ms": 13525.662584999736,
+     "p95_ttft_ms": 11870.704283999967,
+     "peak_allocated_mib": 3547.78515625,
+     "p95_worst_gap_ms": 442.4997279998024
+    },
+    "steps": [
+     {
+      "t_ms": 0.954,
+      "decoded": [],
+      "decode_ms": 0.265,
+      "followed": {},
+      "prefill": {
+       "rid": "s0",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 45.609,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 47.321,
+      "decoded": [
+       "s0"
+      ],
+      "decode_ms": 35.763,
+      "followed": {},
+      "prefill": {
+       "rid": "s1",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 41.084,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 124.607,
+      "decoded": [
+       "s0",
+       "s1"
+      ],
+      "decode_ms": 76.061,
+      "followed": {},
+      "prefill": {
+       "rid": "s2",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 43.305,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 244.612,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2"
+      ],
+      "decode_ms": 108.278,
+      "followed": {},
+      "prefill": {
+       "rid": "s3",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 41.535,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 398.05,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 145.1,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.571,
+      "reuse": [
+       {
+        "rid": "p2",
+        "kind": "chunks",
+        "source": "s0",
+        "start": 0,
+        "tokens": 128
+       },
+       {
+        "rid": "p3",
+        "kind": "chunks",
+        "source": "s1",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 584.459,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 142.722,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.548,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 761.249,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 153.487,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.75,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 950.035,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 141.421,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.656,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1125.611,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 140.698,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.427,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1300.318,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3"
+      ],
+      "decode_ms": 143.539,
+      "followed": {},
+      "prefill": {
+       "rid": "p0",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.254,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1478.633,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 177.038,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.661,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1696.88,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 178.522,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 37.9,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 1913.781,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 196.678,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.105,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2144.028,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 176.119,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 36.063,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2356.875,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 177.253,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.527,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2568.234,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0"
+      ],
+      "decode_ms": 177.616,
+      "followed": {},
+      "prefill": {
+       "rid": "p1",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 35.256,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 2781.542,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 234.225,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.951,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3050.184,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 210.726,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.625,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3294.99,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 214.771,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.713,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3543.89,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 213.29,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.723,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 3792.494,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1"
+      ],
+      "decode_ms": 229.919,
+      "followed": {},
+      "prefill": {
+       "rid": "p2",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 35.993,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4058.935,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 248.778,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 35.384,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4343.74,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 248.039,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.608,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4626.854,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 251.092,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 35.427,
+      "reuse": [],
+      "active": 8,
+      "queued": 4
+     },
+     {
+      "t_ms": 4913.78,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p0",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 263.005,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.686,
+      "reuse": [
+       {
+        "rid": "p4",
+        "kind": "chunks",
+        "source": "s2",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5212.509,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2"
+      ],
+      "decode_ms": 214.45,
+      "followed": {},
+      "prefill": {
+       "rid": "p3",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.477,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5461.802,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 248.595,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.755,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 5744.61,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 253.533,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.859,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 6039.577,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 264.258,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.686,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 6339.142,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 256.167,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 35.632,
+      "reuse": [],
+      "active": 8,
+      "queued": 3
+     },
+     {
+      "t_ms": 6631.441,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "decode_ms": 328.469,
+      "followed": {},
+      "prefill": {
+       "rid": "p4",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 44.107,
+      "reuse": [
+       {
+        "rid": "p5",
+        "kind": "chunks",
+        "source": "s3",
+        "start": 0,
+        "tokens": 128
+       }
+      ],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 7008.037,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 330.855,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 43.501,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 7382.973,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 307.606,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.9,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 7732.039,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 303.391,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 41.0,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 8076.915,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 314.794,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 46.465,
+      "reuse": [],
+      "active": 8,
+      "queued": 2
+     },
+     {
+      "t_ms": 8438.673,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "decode_ms": 327.464,
+      "followed": {},
+      "prefill": {
+       "rid": "p5",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 42.352,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 8808.988,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 382.628,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 55.074,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 9247.263,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 257.568,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 35.148,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 9540.336,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 241.077,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.705,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 9815.481,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 253.235,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.544,
+      "reuse": [],
+      "active": 8,
+      "queued": 1
+     },
+     {
+      "t_ms": 10102.649,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 260.443,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 35.93,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 10399.523,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5"
+      ],
+      "decode_ms": 211.467,
+      "followed": {},
+      "prefill": {
+       "rid": "p6",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.051,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 10645.49,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 243.577,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 0,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 40.197,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 10929.615,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 244.876,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 128,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.652,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 11208.531,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 264.305,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 256,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 34.137,
+      "reuse": [],
+      "active": 8,
+      "queued": 0
+     },
+     {
+      "t_ms": 11507.437,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p4",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 244.568,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 384,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 33.701,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 11786.275,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 211.211,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 512,
+       "tokens": 128,
+       "path": "model",
+       "first_token": false
+      },
+      "prefill_ms": 54.301,
+      "reuse": [],
+      "active": 7,
+      "queued": 0
+     },
+     {
+      "t_ms": 12052.417,
+      "decoded": [
+       "s0",
+       "s1",
+       "s2",
+       "s3",
+       "p5",
+       "p6"
+      ],
+      "decode_ms": 224.026,
+      "followed": {},
+      "prefill": {
+       "rid": "p7",
+       "start": 640,
+       "tokens": 128,
+       "path": "model",
+       "first_token": true
+      },
+      "prefill_ms": 34.607,
+      "reuse": [],
+      "active": 6,
+      "queued": 0
+     },
+     {
+      "t_ms": 12311.416,
+      "decoded": [
+       "s1",
+       "s2",
+       "s3",
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 234.268,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.275,
+      "reuse": [],
+      "active": 5,
+      "queued": 0
+     },
+     {
+      "t_ms": 12546.236,
+      "decoded": [
+       "s2",
+       "s3",
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 174.575,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.288,
+      "reuse": [],
+      "active": 4,
+      "queued": 0
+     },
+     {
+      "t_ms": 12721.365,
+      "decoded": [
+       "s3",
+       "p5",
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 140.609,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.228,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 12862.458,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 70.806,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.212,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 12933.734,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 74.406,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.294,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13008.699,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 74.284,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.234,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13083.475,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 75.191,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.193,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13159.123,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 70.637,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.22,
+      "reuse": [],
+      "active": 2,
+      "queued": 0
+     },
+     {
+      "t_ms": 13230.224,
+      "decoded": [
+       "p6",
+       "p7"
+      ],
+      "decode_ms": 68.842,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.194,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13299.495,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 34.628,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.193,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13334.552,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 35.769,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.187,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13370.744,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 43.558,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.253,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13414.871,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 41.058,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.203,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13456.369,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 34.776,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.184,
+      "reuse": [],
+      "active": 1,
+      "queued": 0
+     },
+     {
+      "t_ms": 13491.558,
+      "decoded": [
+       "p7"
+      ],
+      "decode_ms": 34.356,
+      "followed": {},
+      "prefill": null,
+      "prefill_ms": 0.268,
+      "reuse": [],
+      "active": 0,
+      "queued": 0
+     }
+    ],
+    "commit_ms": {
+     "s0": [
+      46.13828999981706,
+      82.471618999989,
+      159.91758899963315,
+      279.7291409997342,
+      433.8108669999201,
+      620.3029599996626,
+      796.7751499995757,
+      985.980367999673,
+      1160.1072479998038,
+      1337.4794809997184,
+      1515.140792999773,
+      1732.1132069996565,
+      1963.6475509996671,
+      2179.454517999602,
+      2391.6908889996193,
+      2603.717580999728,
+      2818.153484999584,
+      3084.97644199997,
+      3329.8479699997188,
+      3578.971426999942,
+      3828.66077799963,
+      4094.202392999705,
+      4379.667438999604,
+      4661.540028999752,
+      4949.035654999989,
+      5248.403761999725,
+      5497.073244999683,
+      5780.0964339999155,
+      6086.897724999744,
+      6378.282025999852,
+      6666.799613999956,
+      7062.422302999948,
+      7425.973922999674,
+      7774.5554289999745,
+      8120.745821999662,
+      8486.175329999696,
+      8851.815405999787,
+      9294.31513399959,
+      9575.020611999662,
+      9850.35984499973,
+      10137.94003699968,
+      10434.44708099969,
+      10680.295446999935,
+      10963.975352999569,
+      11242.757343999983,
+      11543.241621999641,
+      11821.059219999825,
+      12100.44105299994
+     ],
+     "s1": [
+      123.51409499979127,
+      199.97172599960322,
+      314.68718499991155,
+      469.6134569999231,
+      655.4804819998026,
+      831.9469649995881,
+      1021.5954769996642,
+      1195.4164999997374,
+      1373.0587309996736,
+      1549.5436789997257,
+      1767.2545799996442,
+      2000.041255999804,
+      2214.8327419999987,
+      2427.0767449997948,
+      2638.898489999974,
+      2853.9432779998606,
+      3119.7450549998393,
+      3367.3968299999615,
+      3614.040618999752,
+      3863.6886259996572,
+      4129.369724999833,
+      4414.509202999852,
+      4695.9075589998065,
+      4983.388252999703,
+      5283.540341999924,
+      5533.651346999704,
+      5815.593069999977,
+      6124.027632999969,
+      6414.051120999829,
+      6701.369003999844,
+      7114.4558339997275,
+      7469.02197899999,
+      7817.39095499961,
+      8162.98124199966,
+      8532.713794999836,
+      8906.119886999932,
+      9329.19805399979,
+      9609.132683999633,
+      9885.085932999573,
+      10172.936209999989,
+      10468.80661799969,
+      10714.812282999901,
+      10998.087186999783,
+      11283.078808999562,
+      11577.713058999962,
+      11857.348780999928,
+      12136.252665999564,
+      12346.160340999631
+     ],
+     "s2": [
+      243.21225299991056,
+      352.1526179997636,
+      506.56355799992525,
+      691.3908989999982,
+      866.8329139995876,
+      1056.0037329996703,
+      1230.7857289997628,
+      1407.7884499997708,
+      1584.535625999706,
+      1802.9868979997445,
+      2040.128349999577,
+      2249.487191999833,
+      2461.7212609996386,
+      2674.9339499997404,
+      2890.179965999778,
+      3154.7179909998704,
+      3402.405088999785,
+      3649.737351999647,
+      3900.1462899996113,
+      4165.011079999658,
+      4449.6755389996,
+      4731.966086999819,
+      5022.154851999858,
+      5318.166050999935,
+      5568.599621999965,
+      5851.045098999748,
+      6159.3025879997185,
+      6450.012269999661,
+      6735.993942999812,
+      7164.888539000003,
+      7511.64848299959,
+      7860.103264999907,
+      8210.108321000007,
+      8585.912655999891,
+      8967.805182999655,
+      9364.10677899994,
+      9643.460007999693,
+      9921.350467999673,
+      10207.936363999579,
+      10504.052017999584,
+      10749.776592999751,
+      11037.941065999803,
+      11317.611701999795,
+      11612.62281099971,
+      11892.255221999676,
+      12170.851201000005,
+      12396.34054399994,
+      12580.770965999818
+     ],
+     "s3": [
+      393.67807799999355,
+      542.4182059996383,
+      726.46969599964,
+      913.9737119999154,
+      1090.7156929997655,
+      1265.5793649996667,
+      1443.1324549996134,
+      1619.4640889998482,
+      1838.411201999861,
+      2075.037668999812,
+      2284.6682659996986,
+      2497.0050149995586,
+      2709.8125379998237,
+      2926.6853439999068,
+      3189.8256619997483,
+      3437.8988699995716,
+      3685.588858999836,
+      3935.891975999766,
+      4200.042053999823,
+      4485.314978999668,
+      4767.883523999899,
+      5070.740306999596,
+      5355.503591999877,
+      5603.433422999842,
+      5888.089922999825,
+      6194.830674999594,
+      6485.7641909998165,
+      6796.8889409999065,
+      7207.808483999997,
+      7555.145654999706,
+      7903.555103999679,
+      8259.179885999856,
+      8630.280191999645,
+      9022.647935999885,
+      9400.642740999956,
+      9677.698346999932,
+      9956.733116999658,
+      10242.875611999807,
+      10540.61325099974,
+      10785.00325099958,
+      11071.67860699974,
+      11365.367708999656,
+      11647.088916999564,
+      11927.114124999662,
+      12205.263193999599,
+      12436.81732999994,
+      12616.549022999607,
+      12756.170907999604
+     ],
+     "p0": [
+      1477.363406999757,
+      1654.9498259996653,
+      1874.6696539997174,
+      2109.7330699999475,
+      2319.4217369996295,
+      2533.4066089999396,
+      2745.1308949998747,
+      2968.5687789997246,
+      3225.474166999902,
+      3472.649125999851,
+      3721.0968289996345,
+      3970.9710569995877,
+      4236.324449999756,
+      4521.69271799994,
+      4804.691077999905,
+      5106.031360999623
+     ],
+     "p1": [
+      2780.3837329997805,
+      3014.8862349997216,
+      3260.195023999586,
+      3509.051779999936,
+      3756.405115999769,
+      4021.4914589996624,
+      4271.379564999734,
+      4556.246187999932,
+      4840.49266799957,
+      5141.32329999984,
+      5391.128296999796,
+      5639.842290999695,
+      5925.500416999967,
+      6231.813705999684,
+      6522.905638999873,
+      6854.855784999927
+     ],
+     "p2": [
+      4057.616441999926,
+      4306.968861999849,
+      4591.07656399965,
+      4877.231911999843,
+      5176.076915999602,
+      5426.222317999873,
+      5674.903376999737,
+      5960.980048999772,
+      6267.434551999941,
+      6558.461682999678,
+      6910.879673999716,
+      7251.719073999993,
+      7598.506858999826,
+      7946.535482999934,
+      8302.090391999627,
+      8677.79652299987
+     ],
+     "p3": [
+      5460.7649579998,
+      5709.667114999775,
+      5997.318921999977,
+      6303.091347999725,
+      6594.482115999654,
+      6959.160907999831,
+      7295.0264339997375,
+      7647.120972999801,
+      7989.325179999923,
+      8345.36941899978,
+      8722.224808999727,
+      9078.400854999927,
+      9435.019408999779,
+      9712.184898999567,
+      9991.97779799988,
+      10278.809306999847
+     ],
+     "p4": [
+      7003.229973999623,
+      7338.17034599997,
+      7689.925930999834,
+      8034.786107999935,
+      8391.011350999634,
+      8765.403091999815,
+      9135.074425999846,
+      9469.069213999774,
+      9746.442073999788,
+      10033.10329399983,
+      10326.141336999626,
+      10575.456161999682,
+      10819.835417999911,
+      11105.654795999726,
+      11402.366280999559,
+      11681.747426999664
+     ],
+     "p5": [
+      8807.84251599971,
+      9190.853689999585,
+      9504.186045999631,
+      9780.917185999897,
+      10068.202209999981,
+      10362.37637999966,
+      10610.279373999674,
+      10854.326237999885,
+      11139.608072999636,
+      11437.497670999619,
+      11716.185786999631,
+      11961.75378299995,
+      12240.002897999602,
+      12471.929952999744,
+      12650.75053199962,
+      12791.501229000005
+     ],
+     "p6": [
+      10644.361384999684,
+      10888.52806199975,
+      11173.763379999855,
+      11472.198961999766,
+      11751.335002999895,
+      11996.921989999919,
+      12275.767235999865,
+      12507.723244999852,
+      12685.76075799956,
+      12826.885809999567,
+      12897.842312999728,
+      12969.356765999692,
+      13045.738537999569,
+      13120.638889999555,
+      13193.966764999914,
+      13264.87353199991
+     ],
+     "p7": [
+      12310.433424999701,
+      12544.978545999584,
+      12720.231835999584,
+      12861.549833999561,
+      12932.852279999679,
+      13007.626780999999,
+      13082.628534999913,
+      13158.387131999916,
+      13229.49179499983,
+      13298.782456999561,
+      13333.849943999667,
+      13370.068528999582,
+      13414.020481999614,
+      13455.641577999813,
+      13490.885001999686,
+      13525.662584999736
+     ]
+    },
+    "scheduled_arrival_ms": {
+     "s0": 0.0,
+     "s1": 0.0,
+     "s2": 0.0,
+     "s3": 0.0,
+     "p0": 279.7291409997342,
+     "p1": 279.7291409997342,
+     "p2": 319.7291409997342,
+     "p3": 319.7291409997342,
+     "p4": 379.7291409997342,
+     "p5": 379.7291409997342,
+     "p6": 439.7291409997342,
+     "p7": 439.7291409997342
+    }
+   }
+  }
+ }
+}

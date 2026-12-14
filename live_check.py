@@ -1,14 +1,13 @@
-"""Rehearsal for the live technical check (Colab T4).
+"""Rehearsal for the live technical check (about one minute on a Colab T4).
 
 The judges run a fixed mini-trace with the optimized adapter: four short burst
 requests, and four steady streams followed by two long prompts. This script
 builds a trace of that shape from the public inputs, runs it once, checks every
 token against the single-request oracle, and prints the timestamp records
-(arrival, first commit, TTFT, worst gap) for every request, plus the commit
-times of one steady stream so a stall can be pointed at.
+(arrival, first commit, TTFT, worst gap) plus the scheduler's per-step counters.
 
 Usage (Colab T4, after run_practice.sh):   python live_check.py
-CPU logic check (tiny random model):       python live_check.py --tiny
+CPU logic check:                           python live_check.py --tiny
 """
 from __future__ import annotations
 
@@ -53,7 +52,7 @@ def main():
     for name, reqs in traces.items():
         pressure = name == "pressure"
         ref = oracle(ctx, reqs)
-        tr = replay(ctx, args.variant, reqs, pressure)
+        tr = replay(ctx, args.variant, reqs, pressure, trace=True)
         exact = {r["request_id"]: tr["token_ids"][r["request_id"]] == ref[r["request_id"]] for r in reqs}
         all_exact &= all(exact.values())
         print(f"\n== {name}: {args.variant}, {sum(exact.values())}/{len(reqs)} requests exact")
@@ -70,12 +69,18 @@ def main():
                   f"{len(c):6d}  {'yes' if exact[rid] else 'NO'}{'  (steady)' if r.get('steady') else ''}")
         print(f"  p95 TTFT {nearest_rank_p95(ttfts):.1f} ms" +
               (f", p95 worst gap of steady streams {nearest_rank_p95(gaps):.1f} ms" if gaps else ""))
-        if pressure:
-            c = tr["commit_ms"]["s0"]
-            print("  s0 commit times (ms), gap to previous in brackets:")
-            print("   " + " ".join(f"{t:.0f}" + (f"[{t - p:.0f}]" if i else "")
-                                   for i, (p, t) in enumerate(zip([c[0]] + c, c))))
-        record[name] = dict(exact=exact, trial=tr)
+        for s in tr["trace"]:
+            for e in s["reuse"]:
+                print(f"  prefix reuse at t={s['t_ms']:.1f} ms: {e}")
+        print("  first scheduler steps (t = step start; decode first, then one prefill chunk):")
+        for s in tr["trace"][:8]:
+            p = s["prefill"]
+            chunk = (f"prefill {p['rid']} tokens {p['start']}..{p['start'] + p['tokens']}"
+                     f" [{p['path']}]{' -> first token' if p['first_token'] else ''}"
+                     if p else "no prefill")
+            print(f"    t={s['t_ms']:8.1f}  decode {len(s['decoded'])} req in {s['decode_ms']:6.1f} ms | "
+                  f"{chunk} in {s['prefill_ms']:6.1f} ms")
+        record[name] = dict(exact=exact, trial={k: v for k, v in tr.items() if k != "trace"}, steps=tr["trace"])
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"\n{'ALL EXACT' if all_exact else 'MISMATCH FOUND'}. Wrote {args.out}")

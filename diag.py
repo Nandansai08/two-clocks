@@ -9,6 +9,9 @@ This script answers, on the real T4 and model:
      still gives bit-identical logits AND KV state?
   C. How fast is each safe configuration compared with N single decodes?
   D. Are prefill chunks of 256 / 512 bit-identical to the oracle's 128?
+  E. Is the CUDA-graph decode bit-identical, and how fast is it?
+  F. Is the CUDA-graph prefill bit-identical for every kind of chunk (full,
+     1-token, odd-sized last chunk), and how fast is one chunk?
 
 Usage (Colab T4, inside two-clocks/):   python diag.py
 CPU logic check:                        python diag.py --tiny
@@ -25,7 +28,7 @@ import torch
 from transformers.cache_utils import DynamicCache
 
 from driver import load_real, load_tiny
-from submission import make_engine
+from submission import _Req, _prefill_slots, make_engine
 
 
 def clone_cache(c: DynamicCache, n_layers: int) -> DynamicCache:
@@ -218,11 +221,62 @@ def main():
                 print(f"  prompt {len(p):4d}, chunk {chunk}: {'bit-identical' if same else 'DIFFERENT'}")
         report["chunks"] = chunks
 
+        print("\nF. CUDA-graph prefill vs the model's forward (every chunk: logits + KV)")
+        t = time.perf_counter()
+        _prefill_slots(eng)
+        report["prefill_graph_build_s"] = time.perf_counter() - t
+        g2 = torch.Generator().manual_seed(1)
+        f_ok, f_rows = True, {}
+        lengths = (1, 2, 3, 5, 77, 127, 128, 129, 300, 513, 640, 767, 768)
+        for n in lengths:
+            p = [int(x) for x in torch.randint(0, vocab, (n,), generator=g2)]
+            a, b = _Req("a", p, 1), _Req("b", p, 1)
+            same = True
+            for s0 in range(0, n, 128):
+                e = min(s0 + 128, n)
+                ids = torch.tensor([p[s0:e]], device=eng.device)
+                pos = torch.arange(s0, e, device=eng.device).unsqueeze(0)
+                ref = eng.model(input_ids=ids, position_ids=pos, use_cache=True, logits_to_keep=1,
+                                **{eng._cache_kw: a.cache}).logits[:, -1, :]
+                eng._graph_prefill(b, s0, e, lambda *x: None)
+                got = _prefill_slots(eng)[e - s0].logits[:, -1, :]
+                same &= torch.equal(ref, got)
+            same &= all(torch.equal(a.cache.layers[li].keys, b.cache.layers[li].keys) and
+                        torch.equal(a.cache.layers[li].values, b.cache.layers[li].values)
+                        for li in range(eng.n_layers))
+            f_rows[n] = same
+            f_ok &= same
+            print(f"  prompt {n:4d}: {'OK ' if same else 'BAD'}")
+        print("  timing of one chunk (median ms):")
+        f_time = {}
+        for n, start in ((128, 0), (128, 640), (64, 256), (5, 0)):
+            p = [int(x) for x in torch.randint(0, vocab, (start + n,), generator=g2)]
+            def fill():
+                r = _Req("t", p, 1)
+                for s0 in range(0, start, 128):
+                    eng._prefill_chunk(r, s0, min(s0 + 128, start), None)
+                return r
+            def model_chunk():
+                r = fill(); sync(eng.device); t0 = time.perf_counter()
+                eng._prefill_chunk(r, start, start + n, lambda *x: None); sync(eng.device)
+                return (time.perf_counter() - t0) * 1000
+            def graph_chunk():
+                r = fill(); sync(eng.device); t0 = time.perf_counter()
+                eng._graph_prefill(r, start, start + n, lambda *x: None); sync(eng.device)
+                return (time.perf_counter() - t0) * 1000
+            tm = sorted(model_chunk() for _ in range(5))[2]
+            tg = sorted(graph_chunk() for _ in range(5))[2]
+            f_time[f"n{n}_start{start}"] = dict(model=tm, graph=tg)
+            print(f"    {n:3d} tokens after {start:3d}: model {tm:6.1f} ms, graph {tg:6.1f} ms ({tm / tg:.2f}x)")
+        report["prefill_graph"] = dict(ok=f_ok, per_length=f_rows, timing_ms=f_time)
+
     best = min((k for k in safe if k != "all-row"), key=lambda k: timing[k], default=None)
     report["recommendation"] = best
     print(f"\nFastest bit-identical hybrid config: {best}")
     print(f"CUDA-graph decode bit-identical: {report['graph']['ok']}  "
           f"({timing['single_x8'] / timing['graph']:.2f}x faster than single for 8 requests)")
+    print(f"CUDA-graph prefill bit-identical: {report['prefill_graph']['ok']}  "
+          f"(prefill graphs built in {report['prefill_graph_build_s']:.1f} s)")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1, default=str) + "\n")
     print(f"wrote {args.out}")

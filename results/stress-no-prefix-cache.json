@@ -1,0 +1,126 @@
+{
+ "variant": "no-prefix-cache",
+ "seed": 0,
+ "traces": [
+  {
+   "trace": 0,
+   "kind": "burst",
+   "requests": 13,
+   "wrong": []
+  },
+  {
+   "trace": 1,
+   "kind": "pressure",
+   "requests": 18,
+   "wrong": []
+  },
+  {
+   "trace": 2,
+   "kind": "burst",
+   "requests": 18,
+   "wrong": []
+  },
+  {
+   "trace": 3,
+   "kind": "pressure",
+   "requests": 19,
+   "wrong": []
+  },
+  {
+   "trace": 4,
+   "kind": "burst",
+   "requests": 22,
+   "wrong": []
+  },
+  {
+   "trace": 5,
+   "kind": "pressure",
+   "requests": 5,
+   "wrong": []
+  },
+  {
+   "trace": 6,
+   "kind": "burst",
+   "requests": 10,
+   "wrong": []
+  },
+  {
+   "trace": 7,
+   "kind": "pressure",
+   "requests": 14,
+   "wrong": []
+  },
+  {
+   "trace": 8,
+   "kind": "burst",
+   "requests": 12,
+   "wrong": []
+  },
+  {
+   "trace": 9,
+   "kind": "pressure",
+   "requests": 21,
+   "wrong": []
+  },
+  {
+   "trace": 10,
+   "kind": "burst",
+   "requests": 9,
+   "wrong": []
+  },
+  {
+   "trace": 11,
+   "kind": "pressure",
+   "requests": 14,
+   "wrong": []
+  },
+  {
+   "trace": 12,
+   "kind": "burst",
+   "requests": 13,
+   "wrong": []
+  },
+  {
+   "trace": 13,
+   "kind": "pressure",
+   "requests": 13,
+   "wrong": []
+  },
+  {
+   "trace": 14,
+   "kind": "burst",
+   "requests": 1,
+   "wrong": []
+  },
+  {
+   "trace": 15,
+   "kind": "pressure",
+   "requests": 9,
+   "wrong": []
+  },
+  {
+   "trace": 16,
+   "kind": "burst",
+   "requests": 17,
+   "wrong": []
+  },
+  {
+   "trace": 17,
+   "kind": "pressure",
+   "requests": 23,
+   "wrong": []
+  },
+  {
+   "trace": 18,
+   "kind": "burst",
+   "requests": 17,
+   "wrong": []
+  },
+  {
+   "trace": 19,
+   "kind": "pressure",
+   "requests": 5,
+   "wrong": []
+  }
+ ]
+}

@@ -13,19 +13,20 @@ Follows the "Run your practice experiment" section of the problem statement:
   * 3 trials per variant per workload; every token is checked against a
     single-request oracle (the reference engine run on one request at a time).
 
-Writes the required raw file (results/practice.json) and a readable summary
-(results/summary.json) with exact fraction, makespan, p95 TTFT and p95 worst gap.
+Writes the required raw file (results/practice.json), a readable summary
+(results/summary.json) with exact fraction, makespan, p95 TTFT and p95 worst gap,
+and results/trace.json: one extra, untimed-for-scoring replay per variant with the
+engine's per-step counters switched on (what each step decoded, which prefill
+chunk it ran, whether that chunk was replayed from CUDA graphs, time per phase).
 
 Usage (Colab T4, after `python benchmark/setup_t4.py` and preparing inputs):
     python driver.py --inputs public-inputs.json --out results/practice.json
 
-CPU smoke test with a tiny random Qwen2 model (no downloads; checks logic only).
-With --tiny the default output is results/tiny-practice.json, so it never
-overwrites the T4 results:
-    python driver.py --tiny --trials 1
+CPU smoke test with a tiny random Qwen2 model (no downloads; checks logic only):
+    python driver.py --tiny --out results/tiny-practice.json
 
-Only some variants (written to a separate file, same format):
-    python driver.py --variants optimized --out results/optimized-only.json
+Extra variants for the report (separate file, same format):
+    python driver.py --variants decode-graphs --out results/decode-graphs.json
 """
 from __future__ import annotations
 
@@ -67,9 +68,13 @@ def strip(req: dict) -> dict:
 
 
 # ------------------------------------------------------------------ replay
-def replay(ctx, variant: str, requests: list[dict], pressure: bool) -> dict:
-    """One timed replay with a fresh engine. Returns the raw trial record."""
+def replay(ctx, variant: str, requests: list[dict], pressure: bool, trace: bool = False) -> dict:
+    """One timed replay with a fresh engine. Returns the raw trial record.
+    With trace=True the engine also records per-step counters (returned under
+    "trace"); this adds GPU synchronisations, so traced runs are not timed runs."""
     engine = make_engine(ctx, variant)
+    if trace:
+        engine.enable_trace()
     budget = {r["request_id"]: r["output_tokens"] for r in requests}
     tokens = {rid: [] for rid in budget}
     commits = {rid: [] for rid in budget}
@@ -91,6 +96,8 @@ def replay(ctx, variant: str, requests: list[dict], pressure: bool) -> dict:
         torch.cuda.reset_peak_memory_stats()
     sync(ctx.device)
     t0 = time.monotonic()
+    if trace:
+        engine._t0 = time.perf_counter()   # step times in the trace use the replay's zero
 
     def now_ms() -> float:
         return (time.monotonic() - t0) * 1000.0
@@ -136,8 +143,30 @@ def replay(ctx, variant: str, requests: list[dict], pressure: bool) -> dict:
             raise TimeoutError("replay exceeded the 90 s deadline")
 
     peak = torch.cuda.max_memory_allocated() / 2**20 if ctx.device == "cuda" else 0.0
-    return dict(peak_allocated_mib=peak, token_ids=tokens,
-                scheduled_arrival_ms=sched, commit_ms=commits)
+    out = dict(peak_allocated_mib=peak, token_ids=tokens,
+               scheduled_arrival_ms=sched, commit_ms=commits)
+    if trace:
+        out["trace"] = engine.trace
+    return out
+
+
+def trace_summary(steps: list[dict]) -> dict:
+    """Aggregate counters from one traced replay."""
+    dec = [s for s in steps if s["decoded"]]
+    pre = [s for s in steps if s["prefill"]]
+    full = [s for s in pre if s["prefill"]["tokens"] == 128]
+    return dict(
+        steps=len(steps),
+        decode_tokens=sum(len(s["decoded"]) for s in dec),
+        decode_ms_per_request=sum(s["decode_ms"] for s in dec) / max(1, sum(len(s["decoded"]) for s in dec)),
+        prefill_chunks=len(pre),
+        prefill_chunks_graphed=sum(s["prefill"]["path"] == "graph" for s in pre),
+        prefill_ms_per_full_chunk=sum(s["prefill_ms"] for s in full) / max(1, len(full)),
+        max_step_ms=max((s["decode_ms"] + s["prefill_ms"] for s in steps), default=0.0),
+        reused_prompt_tokens=sum(e["tokens"] for s in steps for e in s.get("reuse", []) if e["kind"] == "chunks"),
+        followers=sum(e["kind"] == "follow" for s in steps for e in s.get("reuse", [])),
+        copied_tokens=sum(sum(s.get("followed", {}).values()) for s in steps),
+    )
 
 
 def warmup(ctx, variant: str) -> None:
@@ -226,16 +255,18 @@ def main():
     ap.add_argument("--inputs", type=Path, default=Path("public-inputs.json"))
     ap.add_argument("--out", type=Path, default=None,
                     help="raw output (default: results/practice.json, or results/tiny-practice.json with --tiny)")
+    ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--variants", default=",".join(VARIANTS),
                     help="comma-separated engine variants (default: baseline,optimized,ablation)")
-    ap.add_argument("--trials", type=int, default=3)
+    ap.add_argument("--trace-out", type=Path, default=None,
+                    help="where to write the per-step counters (default: trace.json next to --out); "
+                         "pass 'none' to skip the traced replays")
     ap.add_argument("--tiny", action="store_true", help="CPU logic test with a tiny random model")
     ap.add_argument("--workloads", type=Path, default=Path("public-workloads.json"),
                     help="kit fixture, used by --tiny to copy lengths and arrivals")
     args = ap.parse_args()
     if args.out is None:
         args.out = Path("results/tiny-practice.json" if args.tiny else "results/practice.json")
-    variants = [v for v in args.variants.split(",") if v]
 
     if args.tiny:
         ctx = load_tiny()
@@ -250,14 +281,21 @@ def main():
         env = dict(gpu=torch.cuda.get_device_name(0), torch=torch.__version__,
                    transformers=transformers.__version__, target_revision=TARGET_REVISION)
 
+    variants = [v for v in args.variants.split(",") if v]
+    trace_out = args.trace_out or args.out.with_name(args.out.stem.replace("practice", "trace") + ".json")
+    if trace_out == args.out:
+        trace_out = args.out.with_suffix(".trace.json")
+    do_trace = args.trace_out is None or str(args.trace_out).lower() != "none"
     result = dict(environment=env, workloads={})
     summary = dict(environment=env, workloads={})
+    traces = dict(environment=env, workloads={})
     for name in [n for n in ("burst", "pressure") if n in inputs]:
         reqs, pressure = inputs[name], name == "pressure"
         print(f"[{name}] computing oracle ...", flush=True)
         ref = oracle(ctx, reqs)
         result["workloads"][name] = {}
         summary["workloads"][name] = {}
+        traces["workloads"][name] = {}
         for variant in variants:
             warmup(ctx, variant)
             trials, ms = [], []
@@ -272,6 +310,13 @@ def main():
                 median={k: median([m[k] for m in ms]) for k in keys},
                 min_exact_fraction=min(m["exact_fraction"] for m in ms),
                 trials=ms)
+            if do_trace:
+                tr = replay(ctx, variant, reqs, pressure, trace=True)
+                agg = trace_summary(tr["trace"])
+                traces["workloads"][name][variant] = dict(
+                    summary=agg, metrics=metrics(tr, reqs, ref, pressure), steps=tr["trace"],
+                    commit_ms=tr["commit_ms"], scheduled_arrival_ms=tr["scheduled_arrival_ms"])
+                print(f"[{name}] {variant:9s} traced: {agg}", flush=True)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1) + "\n")
@@ -280,6 +325,9 @@ def main():
         summary_path = args.out.with_suffix(".summary.json")
     summary_path.write_text(json.dumps(summary, indent=1) + "\n")
     print(f"wrote {args.out} and {summary_path}")
+    if do_trace:
+        trace_out.write_text(json.dumps(traces, indent=1) + "\n")
+        print(f"wrote {trace_out}")
     for name, per in summary["workloads"].items():
         for variant, s in per.items():
             print(name, variant, {k: round(v, 3) for k, v in s["median"].items()},
