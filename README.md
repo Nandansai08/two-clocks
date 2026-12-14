@@ -50,6 +50,8 @@ Use a Colab runtime with a **T4 GPU** (Runtime → Change runtime type; check wi
 !bash run_practice.sh
 ```
 
+The same steps are in [`colab_reproduce.ipynb`](colab_reproduce.ipynb) (File → Upload notebook in Colab).
+
 Or, from the repo root:
 
 ```bash
