@@ -106,7 +106,7 @@ The driver follows the kit's practice protocol:
 | `summarize.py` | Recomputes every report metric from a raw results file (no GPU needed) |
 | `results/` | `practice.json` (required), `summary.json`, `trace.json` |
 | `benchmark/`, `public-workloads.json`, `adapter-canary.json` | From the kit, unchanged |
-| `report.pdf` | The team's hand-typed report |
+| `report.pdf` | Hand-typed project report (Nandan writes it; added before submission) |
 
 ### Where to look in `submission.py`
 
@@ -401,7 +401,7 @@ of `past_key_values`.
 
 - **Nandan** chose the track, ran every Colab T4 experiment (`diag.py`,
   `stress.py`, `run_practice.sh`) that produced the measurements in this repository, and
-  wrote `report.pdf` by hand, without AI.
+  writes `report.pdf` by hand, without AI (added before submission).
 - **AI-assisted coding.** The code in this repository (`submission.py`, `driver.py`,
   `diag.py`, `stress.py`, `live_check.py`, `summarize.py`, `tests/`) and this README were
   written with substantial help from an AI coding assistant (Anthropic's Claude), working
