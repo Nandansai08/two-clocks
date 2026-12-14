@@ -73,7 +73,7 @@ Medians of three trials, measured by Nandan on a Colab T4 (torch 2.12.0+cu126, t
 | `results/practice.json` | Raw T4 output of the public practice command |
 | `benchmark/` | The kit's input converter and T4 setup script, unchanged |
 | `public-workloads.json`, `adapter-canary.json` | From the kit, unchanged |
-| `report.pdf` | Hand-typed project report |
+| `report.pdf` | Hand-typed project report (Nandan writes it; added before submission) |
 
 ## How the engine works (current version)
 
@@ -168,7 +168,7 @@ kit's environment is enough.
 
 - **Nandan** chose the track, ran every Colab T4 experiment (`diag.py`,
   `stress.py`, `run_practice.sh`) that produced the measurements in this repository, and
-  wrote `report.pdf` by hand, without AI.
+  writes `report.pdf` by hand, without AI (added before submission).
 - **AI-assisted coding.** The code in this repository (`submission.py`, `driver.py`,
   `diag.py`, `stress.py`, `live_check.py`, `summarize.py`, `tests/`) and this README were
   written with substantial help from an AI coding assistant (Anthropic's Claude), working
