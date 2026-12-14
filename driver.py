@@ -19,8 +19,13 @@ Writes the required raw file (results/practice.json) and a readable summary
 Usage (Colab T4, after `python benchmark/setup_t4.py` and preparing inputs):
     python driver.py --inputs public-inputs.json --out results/practice.json
 
-CPU smoke test with a tiny random Qwen2 model (no downloads; checks logic only):
-    python driver.py --tiny --out results/tiny-practice.json
+CPU smoke test with a tiny random Qwen2 model (no downloads; checks logic only).
+With --tiny the default output is results/tiny-practice.json, so it never
+overwrites the T4 results:
+    python driver.py --tiny --trials 1
+
+Only some variants (written to a separate file, same format):
+    python driver.py --variants optimized --out results/optimized-only.json
 """
 from __future__ import annotations
 
@@ -125,7 +130,8 @@ def replay(ctx, variant: str, requests: list[dict], pressure: bool) -> dict:
             if wait > 0:
                 time.sleep(wait / 1000.0)
             continue
-        engine.step([strip(r) for r in due], emit)
+        # Delayed Pressure requests carry their absolute release time (trigger + offset).
+        engine.step([dict(strip(r), arrival_ms=sched[r["request_id"]]) for r in due], emit)
         if now_ms() > 90_000:
             raise TimeoutError("replay exceeded the 90 s deadline")
 
@@ -218,12 +224,18 @@ def tiny_inputs(kit_workloads: Path, seed: int = 0) -> dict:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--inputs", type=Path, default=Path("public-inputs.json"))
-    ap.add_argument("--out", type=Path, default=Path("results/practice.json"))
+    ap.add_argument("--out", type=Path, default=None,
+                    help="raw output (default: results/practice.json, or results/tiny-practice.json with --tiny)")
+    ap.add_argument("--variants", default=",".join(VARIANTS),
+                    help="comma-separated engine variants (default: baseline,optimized,ablation)")
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--tiny", action="store_true", help="CPU logic test with a tiny random model")
     ap.add_argument("--workloads", type=Path, default=Path("public-workloads.json"),
                     help="kit fixture, used by --tiny to copy lengths and arrivals")
     args = ap.parse_args()
+    if args.out is None:
+        args.out = Path("results/tiny-practice.json" if args.tiny else "results/practice.json")
+    variants = [v for v in args.variants.split(",") if v]
 
     if args.tiny:
         ctx = load_tiny()
@@ -240,13 +252,13 @@ def main():
 
     result = dict(environment=env, workloads={})
     summary = dict(environment=env, workloads={})
-    for name in ("burst", "pressure"):
+    for name in [n for n in ("burst", "pressure") if n in inputs]:
         reqs, pressure = inputs[name], name == "pressure"
         print(f"[{name}] computing oracle ...", flush=True)
         ref = oracle(ctx, reqs)
         result["workloads"][name] = {}
         summary["workloads"][name] = {}
-        for variant in VARIANTS:
+        for variant in variants:
             warmup(ctx, variant)
             trials, ms = [], []
             for i in range(args.trials):
