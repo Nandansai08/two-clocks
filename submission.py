@@ -3,67 +3,98 @@
 The judge imports `make_engine(context, variant)` and drives the returned object
 with repeated calls to `engine.step(arrivals, emit)`.
 
-Scheduler (all variants): FIFO admission up to 8 active requests; each step
+Scheduler (all variants): FIFO admission up to 8 active requests. Each step
 advances every decoding request by one token, then runs one 128-token prefill
 chunk for the oldest request still in prefill. 128 is the oracle's chunk size;
 other sizes change fp16 rounding (measured in diag.py), so we never change it.
 
-Mechanism: CUDA-GRAPH EXACT DECODE (variant "optimized"). A 1-token decode of a
-1.5B model on a T4 is dominated by Python and kernel-launch overhead, not GPU
-maths. Each decoding request still runs the oracle's exact kernels on its own
-[1, 1, H] tensors (so its tokens are bit-identical), but every fixed-shape part
-of the step (embedding, RoPE, norms, projections, MLP, LM head) is replayed from
-CUDA graphs captured once per process. Only the KV-cache append and the
-attention over the growing cache run eagerly, with the model's own call.
-diag.py checks bit-identity on the T4; if graph capture ever fails the engine
-falls back to running the same segments eagerly.
+Mechanism: CUDA-GRAPH EXACT EXECUTION (variant "optimized"). On a T4, a forward
+of this 1.5B model through Transformers spends a large share of its time in
+Python and kernel launches rather than in GPU maths. The engine runs exactly
+the oracle's kernels, on exactly the oracle's tensor shapes, so every token is
+bit-identical. What changes is how those kernels are launched:
+
+  * every fixed-shape part of a forward (embedding, RoPE, norms, all
+    projections, MLP, LM head) is recorded once into CUDA graphs and replayed;
+  * only the KV-cache append and the attention over the growing cache run
+    eagerly, with the same attention function and mask the model itself uses.
+
+This is applied to both clocks:
+  * decode: one graph set per active slot (shape [1, 1, H]), see _graph_decode;
+  * prefill: one graph set per chunk length 1..128 (shape [1, n, H]), see
+    _graph_prefill. Full chunks always use n = 128; the last chunk of a prompt
+    uses its own length, so non-aligned and very short prompts are covered too.
+
+If graph capture fails, the engine runs the same segments eagerly (decode) or
+falls back to the model's own forward (prefill). It stays exact, just slower.
+
+Mechanism 2: EXACT PREFIX REUSE. The oracle prefills each prompt alone in
+128-token chunks, so the KV rows (and last-position logits) of chunk c depend
+only on the tokens up to the end of chunk c. A request whose prompt starts with
+the same full chunks as an earlier request in this replay copies those rows; an
+identical prompt copies the earlier request's committed tokens and, if it needs
+more, continues from a copy of that request's KV state. See _reuse_chunks and
+_follow. All of this state is per engine, so every replay starts empty.
 
 Batching requests into one padded forward is faster still but NOT fp16-exact
 (stress.py found flipped tokens), and diag.py showed that even batched GEMMs and
 batched RMSNorm change rounding on the T4. That is why requests are not batched.
 
-Variants:
-  * "optimized" -- CUDA-graph exact decode.
-  * "hybrid"    -- experiment: per-row attention + batched-GEMM MLP (exact, ~1.25x).
-  * "ablation"  -- the mechanism switched off: one forward per decoding request.
-                   (With a single mechanism this equals the reference baseline.)
-  * "padded"    -- experiment only: one left-padded forward for all requests.
-                   Fast, but NOT fp16-exact (stress.py found flipped tokens).
-  * "baseline"  -- reference engine from the problem statement (practice only).
+Variants (see VARIANTS):
+  * "optimized"       -- graph decode + graph prefill + prefix reuse (submitted).
+  * "ablation"        -- mechanism 1 off: one model forward per decoding request
+                         and per prefill chunk, prefix reuse still on.
+  * "no-prefix-cache" -- mechanism 2 off: graphs on, no reuse.
+  * "decode-graphs"   -- earlier version: graph decode, model prefill, no reuse.
+  * "hybrid"        -- experiment: per-row attention + batched-GEMM MLP (exact, ~1.25x).
+  * "padded"        -- experiment only: one left-padded forward for all decoders.
+                       Fast, but NOT fp16-exact (stress.py found flipped tokens).
+  * "baseline"      -- reference engine from the problem statement (practice only).
+
+Per-step counters: set TWO_CLOCKS_TRACE=1 (or call engine.enable_trace()) and the
+engine records, for every step, which requests it decoded, which prefill chunk
+it ran and how ("graph" = replayed from CUDA graphs, "segments" = the same code
+run eagerly, e.g. on CPU, "model" = the model's own forward), and the time of
+each phase. Tracing adds a GPU synchronisation per phase, so the timed practice runs
+leave it off; driver.py records one extra traced replay per variant instead.
 """
 from __future__ import annotations
 
 import inspect
+import os
+import time
 from typing import Callable, Literal
 
 import torch
 from transformers.cache_utils import DynamicCache
 
-# Scheduling constants. Tune these from the measurements; they are deliberately
-# simple so one decision maps to one number in the report.
-BIG_CHUNK = 512      # only used if adaptive_chunk is on (it is off: not fp16-exact)
-SMALL_CHUNK = 128
-BASELINE_CHUNK = 128 # the oracle's chunk size
+CHUNK = 128   # prefill chunk size; equal to the oracle's, never changed
 
-# variant -> (decode mode, adaptive_chunk)
-#   decode mode: "single" = one forward per request (reference behaviour)
-#                "padded" = one left-padded forward for all requests (fast, NOT fp16-exact)
-#                "exact"  = hybrid batched decode, see _exact_batched_decode
-#                "graph"  = per-request exact decode replayed from CUDA graphs, see _graph_decode
+# variant -> (decode path, prefill path, prefix reuse)
+#   decode:  "single" = one model forward per request (reference behaviour)
+#            "graph"  = per-request exact decode replayed from CUDA graphs
+#            "exact"  = hybrid batched decode (experiment), see _exact_batched_decode
+#            "padded" = one left-padded forward for all requests (NOT fp16-exact)
+#   prefill: "model"  = one model forward per chunk (reference behaviour)
+#            "graph"  = the same chunk replayed from CUDA graphs, see _graph_prefill
+#   prefix reuse: True = reuse full 128-token chunks and repeated prompts seen
+#            earlier in this replay, see _reuse_chunks and _follow
 VARIANTS = {
-    "optimized": ("graph", False),
-    "ablation": ("single", False),
-    "hybrid": ("exact", False),
-    "padded": ("padded", False),
-    "baseline": ("single", False),
+    "optimized": ("graph", "graph", True),
+    "ablation": ("single", "model", True),          # mechanism 1 (CUDA graphs) off
+    "no-prefix-cache": ("graph", "graph", False),   # mechanism 2 (prefix reuse) off
+    "decode-graphs": ("graph", "model", False),
+    "hybrid": ("exact", "model", False),
+    "padded": ("padded", "model", False),
+    "baseline": ("single", "model", False),
 }
 
 
 class _Req:
     """Mutable per-request state kept inside the engine."""
 
-    __slots__ = ("rid", "prompt_ids", "output_tokens",
-                 "cache", "prefilled", "produced", "next_in", "done")
+    __slots__ = ("rid", "prompt_ids", "output_tokens", "cache", "prefilled", "produced",
+                 "next_in", "done", "tokens", "chunk_tok", "chunk_keys", "leader")
 
     def __init__(self, rid: str, prompt_ids: list[int], output_tokens: int):
         self.rid = rid
@@ -74,15 +105,20 @@ class _Req:
         self.produced = 0             # committed output tokens so far
         self.next_in = None           # token id to feed on the next decode step
         self.done = False
+        self.tokens: list[int] = []   # committed output tokens
+        self.chunk_tok: dict = {}     # full chunk index -> argmax at its last position (GPU tensor)
+        self.chunk_keys = None        # hash chain of the full prompt chunks (prefix reuse)
+        self.leader = None            # earlier request with the identical prompt, if following one
 
     @property
     def in_prefill(self) -> bool:
-        return self.prefilled < len(self.prompt_ids)
+        return self.leader is None and self.prefilled < len(self.prompt_ids)
 
     @property
     def decoding(self) -> bool:
         # Prefill finished, first token already emitted, more tokens owed.
-        return (not self.in_prefill) and self.next_in is not None and self.produced < self.output_tokens
+        return (self.leader is None and not self.in_prefill and self.next_in is not None
+                and self.produced < self.output_tokens)
 
 
 class InferenceEngine:
@@ -93,7 +129,8 @@ class InferenceEngine:
         self.max_active = int(getattr(context, "max_active", 8))
         if variant not in VARIANTS:
             raise ValueError(f"unknown variant {variant!r}; expected one of {sorted(VARIANTS)}")
-        self.decode_mode, self.adaptive_chunk = VARIANTS[variant]
+        self.variant = variant
+        self.decode_mode, self.prefill_mode, self.prefix_cache = VARIANTS[variant]
 
         cfg = self.model.config
         self.n_layers = cfg.num_hidden_layers
@@ -105,12 +142,27 @@ class InferenceEngine:
         params = inspect.signature(self.model.forward).parameters
         self._cache_kw = "cache" if "cache" in params else "past_key_values"
 
-        if self.decode_mode == "graph":
-            with torch.inference_mode():
-                _graph_slots(self)            # built once per process, before any timing
+        # Graphs are built once per process (like compiled code), before any
+        # timing: the judge's warmup call to make_engine pays for them.
+        with torch.inference_mode():
+            if self.decode_mode == "graph":
+                _graph_slots(self)
+            if self.prefill_mode == "graph" and _prefill_slots(self) is None:
+                self.prefill_mode = "model"   # capture failed: same maths via the model
 
-        self.queue: list[_Req] = []       # admitted but could not fit (len>max_active)
-        self.active: list[_Req] = []      # being worked on now
+        self.queue: list[_Req] = []       # arrived but no free active slot yet
+        self.active: list[_Req] = []      # being worked on now (at most max_active)
+        # Prefix reuse state. It holds only inputs seen in THIS replay and starts
+        # empty with every make_engine call, as the rules require.
+        self.chunk_index: dict = {}       # chunk hash chain key -> request that computed that chunk
+        self.prompt_index: dict = {}      # full prompt -> request whose output stream can be shared
+        self._events: list = []           # reuse events for the per-step trace
+        self.trace: list[dict] | None = [] if os.environ.get("TWO_CLOCKS_TRACE") else None
+        self._t0 = time.perf_counter()
+
+    def enable_trace(self) -> None:
+        self.trace = []
+        self._t0 = time.perf_counter()
 
     # ------------------------------------------------------------------ step
     @torch.inference_mode()
@@ -119,12 +171,14 @@ class InferenceEngine:
             self.queue.append(_Req(a["request_id"], list(a["prompt_ids"]), int(a["output_tokens"])))
 
         # Admit in arrival order up to the active cap.
-        while self.queue and len(self.active) < self.max_active:
-            self.active.append(self.queue.pop(0))
+        self._admit(emit)
 
         if not self.active:
             return
 
+        tracing = self.trace is not None
+        if tracing:
+            t_start = self._sync_now()
         decoders = [r for r in self.active if r.decoding]
 
         # --- 1. advance every decoding request by one token ---------------
@@ -138,37 +192,165 @@ class InferenceEngine:
             else:
                 for r in decoders:
                     self._single_decode(r, emit)
+        # --- 1b. requests repeating an earlier prompt copy its tokens -------
+        followed = {}
+        for r in self.active:
+            if r.leader is not None and not r.done:
+                followed[r.rid] = self._follow(r, emit)
+        if tracing:
+            t_decoded = self._sync_now()
 
         # --- 2. one prefill chunk for the oldest request still in prefill --
-        prefillers = [r for r in self.active if r.in_prefill]
-        if prefillers:
-            chunk = self._chunk_size(bool(decoders))
-            self._prefill_chunk(prefillers[0], chunk, emit)
+        chunk_info = None
+        for r in [r for r in self.active if r.in_prefill]:
+            if self.prefix_cache:
+                self._reuse_chunks(r, emit)   # chunks another request already computed
+                if not r.in_prefill:
+                    continue                  # fully covered: try the next request
+            start = r.prefilled
+            end = min(start + CHUNK, len(r.prompt_ids))
+            if self.prefill_mode == "graph":
+                self._graph_prefill(r, start, end, emit)
+                path = "graph" if _prefill_slots(self)[end - start].use_graphs else "segments"
+            else:
+                self._prefill_chunk(r, start, end, emit)
+                path = "model"
+            chunk_info = dict(rid=r.rid, start=start, tokens=end - start, path=path,
+                              first_token=not r.in_prefill)
+            break
+        if tracing:
+            t_end = self._sync_now()
 
         # Retire finished requests, then backfill from the queue.
         self.active = [r for r in self.active if not r.done]
-        while self.queue and len(self.active) < self.max_active:
-            self.active.append(self.queue.pop(0))
+        self._admit(emit)
+        if tracing:
+            self.trace.append(dict(
+                t_ms=round(t_start, 3), decoded=[r.rid for r in decoders],
+                decode_ms=round(t_decoded - t_start, 3), followed=followed, prefill=chunk_info,
+                prefill_ms=round(t_end - t_decoded, 3), reuse=self._events,
+                active=len(self.active), queued=len(self.queue)))
+        self._events = []
 
-    # ------------------------------------------------------------ scheduling
-    def _chunk_size(self, streams_live: bool) -> int:
-        if not self.adaptive_chunk:
-            return BASELINE_CHUNK
-        return SMALL_CHUNK if streams_live else BIG_CHUNK
+    def _admit(self, emit) -> None:
+        while self.queue and len(self.active) < self.max_active:
+            r = self.queue.pop(0)
+            self.active.append(r)
+            if self.prefix_cache:
+                self._on_admit(r, emit)
+
+    # --------------------------------------------------------- prefix reuse
+    # Mechanism 2. The oracle prefills every prompt alone in 128-token chunks, so
+    # the KV rows and the last-position logits of chunk c depend only on the
+    # tokens up to the end of chunk c. If an earlier request in this replay has
+    # the same tokens up to the end of chunk c, its rows are exactly what this
+    # request would compute: they are copied instead of recomputed. Only FULL
+    # chunks are shared, because a shorter last chunk has a different shape.
+    # A prompt identical to an earlier one has an identical greedy output, so it
+    # copies the earlier request's committed tokens (at most 8 per step), and
+    # continues decoding from that request's KV state if it needs more tokens.
+    def _on_admit(self, r: _Req, emit) -> None:
+        key = tuple(r.prompt_ids)
+        lead = self.prompt_index.get(key)
+        if lead is not None:
+            r.leader = lead
+            r.prefilled = len(r.prompt_ids)
+            self._events.append(dict(rid=r.rid, kind="follow", source=lead.rid))
+            return
+        self.prompt_index[key] = r
+        self._reuse_chunks(r, emit)
+
+    def _chunk_keys(self, r: _Req) -> list:
+        if r.chunk_keys is None:
+            keys, h, p = [], None, r.prompt_ids
+            for c in range(len(p) // CHUNK):
+                h = hash((h, tuple(p[c * CHUNK:(c + 1) * CHUNK])))
+                keys.append(h)
+            r.chunk_keys = keys
+        return r.chunk_keys
+
+    def _reuse_chunks(self, r: _Req, emit) -> None:
+        if r.leader is not None or not r.in_prefill or r.prefilled % CHUNK:
+            return
+        keys = self._chunk_keys(r)
+        donor, k = None, r.prefilled // CHUNK
+        while k < len(keys):
+            d = self.chunk_index.get(keys[k])
+            end = (k + 1) * CHUNK
+            if d is None or d.prompt_ids[:end] != r.prompt_ids[:end]:   # also guards hash collisions
+                break
+            donor, k = d, k + 1
+        if donor is None:
+            return
+        end = k * CHUNK
+        r.cache = _copy_cache(donor.cache, self.n_layers, end)
+        self._events.append(dict(rid=r.rid, kind="chunks", source=donor.rid, start=r.prefilled, tokens=end - r.prefilled))
+        r.prefilled = end
+        if not r.in_prefill:
+            # The whole prompt is full chunks the donor computed: its first token
+            # is the argmax the donor saw at the end of that chunk.
+            self._commit(r, int(donor.chunk_tok[k - 1].item()), emit)
+
+    def _remember_chunk(self, r: _Req, start: int, end: int, logits_row: torch.Tensor) -> None:
+        if self.prefix_cache and end - start == CHUNK:
+            c = start // CHUNK
+            r.chunk_tok[c] = torch.argmax(logits_row, dim=-1)    # stays on the GPU, no sync
+            self.chunk_index.setdefault(self._chunk_keys(r)[c], r)
+
+    def _follow(self, r: _Req, emit) -> int:
+        lead, n = r.leader, 0
+        while n < 8 and r.produced < r.output_tokens and r.produced < len(lead.tokens):
+            self._commit(r, lead.tokens[r.produced], emit)
+            n += 1
+        if not r.done and lead.done and r.produced == len(lead.tokens):
+            # The leader stopped earlier: continue from its exact KV state. Its
+            # cache holds the prompt and every token but the last, which is the
+            # next input -- the same state the oracle would have here.
+            r.cache = _copy_cache(lead.cache, self.n_layers)
+            r.leader = None
+            self.prompt_index[tuple(r.prompt_ids)] = r
+            self._events.append(dict(rid=r.rid, kind="fork", source=lead.rid, at=r.produced))
+        return n
+
+    def _sync_now(self) -> float:
+        if str(self.device).startswith("cuda"):
+            torch.cuda.synchronize()
+        return (time.perf_counter() - self._t0) * 1000.0
 
     # -------------------------------------------------------------- prefill
-    def _prefill_chunk(self, r: _Req, chunk: int, emit) -> None:
-        start = r.prefilled
-        end = min(start + chunk, len(r.prompt_ids))
+    def _prefill_chunk(self, r: _Req, start: int, end: int, emit) -> None:
+        """Reference prefill: one model forward for prompt[start:end]."""
         ids = torch.tensor([r.prompt_ids[start:end]], dtype=torch.long, device=self.device)
         pos = torch.arange(start, end, device=self.device).unsqueeze(0)
         out = self.model(input_ids=ids, position_ids=pos, use_cache=True, logits_to_keep=1,
                          **{self._cache_kw: r.cache})
         r.prefilled = end
+        self._remember_chunk(r, start, end, out.logits[:, -1, :])
         if not r.in_prefill:
             # Last chunk: the first committed token is the argmax here.
             tok = self._argmax(out.logits[:, -1, :])
             self._commit(r, tok, emit)
+
+    def _graph_prefill(self, r: _Req, start: int, end: int, emit) -> None:
+        """The same chunk as _prefill_chunk, replayed from CUDA graphs.
+
+        The slot for this chunk length holds graphs whose kernels and shapes are
+        the model's own for a [1, n, H] chunk. Between them, each layer appends
+        to this request's KV cache and runs attention with the causal mask the
+        model would build for (n tokens after `start` cached tokens)."""
+        n = end - start
+        s = _prefill_slots(self)[n]
+        s.ids.copy_(torch.tensor([r.prompt_ids[start:end]], dtype=torch.long))
+        s.pos.copy_(torch.arange(start, end, dtype=torch.long).unsqueeze(0))
+        masks = _layer_masks(self, s, r.cache, start)
+        s.run("pre")
+        for li, layer in enumerate(s.layers):
+            s.attend(layer, li, r.cache, masks[li])
+            s.run(li)
+        r.prefilled = end
+        self._remember_chunk(r, start, end, s.logits[:, -1, :])
+        if not r.in_prefill:
+            self._commit(r, self._argmax(s.logits[:, -1, :]), emit)
 
     # --------------------------------------------------------- single decode
     def _single_decode(self, r: _Req, emit) -> None:
@@ -178,6 +360,32 @@ class InferenceEngine:
                          **{self._cache_kw: r.cache})
         tok = self._argmax(out.logits[:, -1, :])
         self._commit(r, tok, emit)
+
+    # ------------------------------------------------- CUDA-graph exact decode
+    # Each request still runs its own decode with exactly the oracle's shapes and
+    # kernels, so its numbers are bit-identical. What changes is how the kernels
+    # are launched: everything with a fixed shape is replayed from CUDA graphs.
+    # Only the part whose shape grows every step -- appending to the KV cache and
+    # the attention over it -- runs eagerly, with the same call the model makes.
+    def _graph_decode(self, reqs: list[_Req], emit) -> torch.Tensor:
+        slots = _graph_slots(self)
+        n = len(reqs)
+        for i, r in enumerate(reqs):
+            s = slots[i]
+            s.ids.fill_(r.next_in)
+            s.pos.fill_(r.prefilled + r.produced - 1)
+            s.run("pre")
+        for li, layer in enumerate(slots[0].layers):
+            for i, r in enumerate(reqs):
+                s = slots[i]
+                s.attend(layer, li, r.cache, None)   # the model passes no mask for 1 query token
+                s.run(li)
+        logits = torch.cat([slots[i].logits[:, -1, :] for i in range(n)], 0)
+        if emit is not None:
+            toks = torch.argmax(logits, dim=-1).tolist()   # one host sync for all requests
+            for r, t in zip(reqs, toks):
+                self._commit(r, int(t), emit)
+        return logits
 
     # -------------------------------------------------------- batched decode
     def _batched_decode(self, reqs: list[_Req], emit) -> None:
@@ -293,38 +501,6 @@ class InferenceEngine:
                 self._commit(r, self._argmax(logits[i:i + 1, :]), emit)
         return logits
 
-    # ------------------------------------------------- CUDA-graph exact decode
-    # Each request still runs its own decode with exactly the oracle's shapes and
-    # kernels, so its numbers are bit-identical. What changes is how the kernels
-    # are launched: everything with a fixed shape (embedding, RoPE, norms, all
-    # projections, MLP, LM head) is recorded once into CUDA graphs and replayed,
-    # removing the Python and launch overhead that dominates a 1-token decode.
-    # Only the part whose shape grows every step -- appending to the KV cache and
-    # the attention over it -- runs eagerly, with the same call the model makes.
-    def _graph_decode(self, reqs: list[_Req], emit) -> torch.Tensor:
-        slots = _graph_slots(self)
-        n = len(reqs)
-        layers = self.model.model.layers[: self.n_layers]
-        for i, r in enumerate(reqs):
-            s = slots[i]
-            s.ids.fill_(r.next_in)
-            s.pos.fill_(r.prefilled + r.produced - 1)
-            s.run("pre")
-        for li, layer in enumerate(layers):
-            for i, r in enumerate(reqs):
-                s = slots[i]
-                k_full, v_full = r.cache.update(s.k, s.v, li)
-                out, _ = s.attn_fn(layer.self_attn, s.q, k_full, v_full, None, dropout=0.0,
-                                   scaling=layer.self_attn.scaling,
-                                   sliding_window=getattr(layer.self_attn, "sliding_window", None))
-                s.a.copy_(out.reshape(1, 1, -1))
-                s.run(li)
-        logits = torch.cat([slots[i].logits[:, -1, :] for i in range(n)], 0)
-        if emit is not None:
-            toks = torch.argmax(logits, dim=-1).tolist()
-            for r, t in zip(reqs, toks):
-                self._commit(r, int(t), emit)
-        return logits
 
     # --------------------------------------------------------------- helpers
     @staticmethod
@@ -334,6 +510,7 @@ class InferenceEngine:
 
     def _commit(self, r: _Req, tok: int, emit) -> None:
         emit(r.rid, tok)
+        r.tokens.append(tok)
         r.produced += 1
         r.next_in = tok
         if r.produced >= r.output_tokens:
@@ -342,11 +519,28 @@ class InferenceEngine:
 
 
 # --------------------------------------------------------------------------
-# CUDA-graph slots. One slot = the static buffers and graphs for ONE request's
-# decode. A step with N decoding requests uses slots 0..N-1. Slots hold no
-# request state between steps (every buffer is rewritten each step), so they are
-# built once per process and shared by every engine, like compiled code.
+# CUDA-graph slots. A slot holds the static buffers and graphs for ONE forward
+# of n tokens. Slots hold no request state between uses (every buffer is
+# rewritten each time), so they are built once per process and shared by every
+# engine, like compiled code.
+#   decode:  max_active slots with n = 1; a step with N decoders uses slots 0..N-1.
+#   prefill: one slot for every chunk length n = 1..128 (one prefill per step).
 _SLOTS: dict[int, list["_Slot"]] = {}
+_PREFILL: dict[int, dict[int, "_Slot"] | None] = {}
+_MASKS: dict[tuple, list] = {}
+
+
+def _copy_cache(src: DynamicCache, n_layers: int, end: int | None = None) -> DynamicCache:
+    """A new cache holding src's first `end` positions (all if None). update()
+    concatenates onto an empty cache, so the copy is contiguous, exactly like a
+    cache the model built itself; src is never modified."""
+    out = DynamicCache()
+    for li in range(n_layers):
+        k, v = src.layers[li].keys, src.layers[li].values
+        if end is not None:
+            k, v = k[..., :end, :], v[..., :end, :]
+        out.update(k, v, li)
+    return out
 
 
 def _attention_fn(model):
@@ -358,42 +552,64 @@ def _attention_fn(model):
     return eager_attention_forward if impl == "eager" else ALL_ATTENTION_FUNCTIONS[impl]
 
 
+def _layer_masks(engine, s: "_Slot", cache: DynamicCache, start: int) -> list:
+    """The attention mask of every layer for a chunk of s.n tokens after `start`
+    cached tokens, built exactly as Qwen2Model.forward builds it. It depends only
+    on (n, start), so it is computed once and reused."""
+    key = (id(engine.model), s.n, start)
+    if key not in _MASKS:
+        from transformers import masking_utils
+        base = engine.model.model
+        # Positional arguments: (config, inputs_embeds, attention_mask, cache, position_ids),
+        # the cache argument is named `past_key_values` in 5.15.1 and `cache` later.
+        args = (base.config, s.h, None, cache, s.pos)
+        mapping = {"full_attention": masking_utils.create_causal_mask(*args)}
+        if getattr(base, "has_sliding_layers", False):
+            mapping["sliding_attention"] = masking_utils.create_sliding_window_causal_mask(*args)
+        types = getattr(base.config, "layer_types", None) or ["full_attention"] * engine.n_layers
+        _MASKS[key] = [mapping[types[li]] for li in range(engine.n_layers)]
+    return _MASKS[key]
+
+
 class _Slot:
-    """Segments of one decode step, split around the attention of each layer:
+    """Segments of one forward of n tokens, split around the attention of each layer:
          "pre":  embed + RoPE + layer 0 norm/q/k/v
          l:      layer l o_proj + residual + MLP, then layer l+1 norm/q/k/v
-                 (for the last layer: final norm + LM head instead)
-    Each segment reproduces the model's own code line by line on [1, 1, H]
+                 (for the last layer: final norm + LM head on the last position)
+    Each segment reproduces the model's own code line by line on [1, n, H]
     tensors, so the kernels are the oracle's. On CUDA each segment is captured
     once as a CUDA graph; on CPU it simply runs eagerly (logic tests)."""
 
-    def __init__(self, engine, use_graphs: bool, pool=None):
+    def __init__(self, engine, n: int, pool=None):
         from transformers.models.qwen2.modeling_qwen2 import apply_rotary_pos_emb
         self._rope = apply_rotary_pos_emb
         m = engine.model
+        self.n = n
         self.base, self.lm_head = m.model, m.lm_head
         self.layers = list(self.base.layers[: engine.n_layers])
         self.head_dim = engine.head_dim
         self.attn_fn = _attention_fn(m)
         dev, dt = engine.device, m.dtype
         H = m.config.hidden_size
-        self.ids = torch.zeros((1, 1), dtype=torch.long, device=dev)
-        self.pos = torch.zeros((1, 1), dtype=torch.long, device=dev)
-        self.h = torch.zeros((1, 1, H), dtype=dt, device=dev)
-        self.a = torch.zeros((1, 1, m.config.num_attention_heads * self.head_dim), dtype=dt, device=dev)
+        self.ids = torch.zeros((1, n), dtype=torch.long, device=dev)
+        self.pos = torch.zeros((1, n), dtype=torch.long, device=dev)
+        self.h = torch.zeros((1, n, H), dtype=dt, device=dev)
+        self.a = torch.zeros((1, n, m.config.num_attention_heads * self.head_dim), dtype=dt, device=dev)
         # Shapes/strides of q, k, v, cos, sin, logits are taken from one eager run
         # so the static copies have exactly the layout the oracle's tensors have.
         self.q = self.k = self.v = self.cos = self.sin = self.logits = None
         self._eager_pre(alloc=True)
+        for li in range(len(self.layers)):
+            self._eager_layer(li)                  # allocates self.logits
         self.graphs: dict = {}
-        self.use_graphs = use_graphs
+        self.use_graphs = False
         self.pool = pool
 
-    # ---- the model's code, on one token -----------------------------------
+    # ---- the model's code, on one chunk -----------------------------------
     def _qkv(self, layer, h, alloc=False):
         attn = layer.self_attn
         x = layer.input_layernorm(h)
-        shape = (1, 1, -1, self.head_dim)
+        shape = (1, self.n, -1, self.head_dim)
         q = attn.q_proj(x).view(shape).transpose(1, 2)
         k = attn.k_proj(x).view(shape).transpose(1, 2)
         v = attn.v_proj(x).view(shape).transpose(1, 2)
@@ -422,7 +638,10 @@ class _Slot:
             self.h.copy_(h)
             self._qkv(self.layers[li + 1], h)
         else:
-            logits = self.lm_head(self.base.norm(h))
+            h = self.base.norm(h)
+            # Qwen2ForCausalLM with logits_to_keep=1 applies the LM head to the
+            # last position only. For n = 1 that slice is the tensor itself.
+            logits = self.lm_head(h if self.n == 1 else h[:, -1:, :])
             if self.logits is None:
                 self.logits = torch.empty_like(logits)
             self.logits.copy_(logits)
@@ -430,20 +649,28 @@ class _Slot:
     def _segment(self, key):
         return self._eager_pre() if key == "pre" else self._eager_layer(key)
 
+    # ---- the eager part: KV append + attention, as Qwen2Attention does it ----
+    def attend(self, layer, li, cache: DynamicCache, mask):
+        attn = layer.self_attn
+        k_full, v_full = cache.update(self.k, self.v, li)
+        out, _ = self.attn_fn(attn, self.q, k_full, v_full, mask, dropout=0.0, scaling=attn.scaling,
+                              sliding_window=getattr(attn, "sliding_window", None))
+        self.a.copy_(out.reshape(1, self.n, -1))
+
     # ---- capture / replay -------------------------------------------------
-    def _capture(self, key):
-        side = torch.cuda.Stream()
-        side.wait_stream(torch.cuda.current_stream())
-        with torch.cuda.stream(side):
-            for _ in range(2):
+    def capture_all(self):
+        for key in ["pre"] + list(range(len(self.layers))):
+            side = torch.cuda.Stream()
+            side.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(side):
+                for _ in range(2):
+                    self._segment(key)
+            torch.cuda.current_stream().wait_stream(side)
+            g = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(g, pool=self.pool):
                 self._segment(key)
-        torch.cuda.current_stream().wait_stream(side)
-        g = torch.cuda.CUDAGraph()
-        with torch.cuda.graph(g, pool=self.pool):
-            self._segment(key)
-        if self.pool is None:
-            self.pool = g.pool()
-        return g
+            self.graphs[key] = g
+        self.use_graphs = True
 
     def run(self, key):
         if self.use_graphs:
@@ -453,33 +680,58 @@ class _Slot:
 
 
 def _graph_slots(engine) -> list[_Slot]:
+    """Decode slots (n = 1). Each slot has its own memory pool."""
     key = id(engine.model)
     if key not in _SLOTS:
-        use_graphs = str(engine.device).startswith("cuda")
-        if use_graphs:
-            torch.cuda.synchronize()
-        # The last layer's logits buffer is allocated by a first eager pass.
+        on_cuda = str(engine.device).startswith("cuda")
+        t = time.perf_counter()
         slots = []
         for _ in range(engine.max_active):
-            s = _Slot(engine, use_graphs=False)
-            for li in range(len(s.layers)):
-                s._segment(li)                     # allocates s.logits
-            if use_graphs:
+            s = _Slot(engine, 1, pool=torch.cuda.graph_pool_handle() if on_cuda else None)
+            if on_cuda:
                 try:
-                    s.pool = None
-                    for k in ["pre"] + list(range(len(s.layers))):
-                        s.graphs[k] = s._capture(k)
-                    s.use_graphs = True
+                    s.capture_all()
                 except Exception as e:  # never crash the judge: same exact maths, just eager
-                    print(f"[two-clocks] CUDA graph capture failed ({e!r}); using eager segments")
+                    print(f"[two-clocks] decode graph capture failed ({e!r}); using eager segments")
                     s.graphs.clear()
-                    use_graphs = False
+                    s.use_graphs = on_cuda = False
                     torch.cuda.synchronize()
             slots.append(s)
-        if use_graphs:
+        if str(engine.device).startswith("cuda"):
             torch.cuda.synchronize()
         _SLOTS[key] = slots
+        print(f"[two-clocks] decode slots ready in {time.perf_counter() - t:.1f} s "
+              f"(graphs: {slots[0].use_graphs})", flush=True)
     return _SLOTS[key]
+
+
+def _prefill_slots(engine) -> dict[int, _Slot] | None:
+    """Prefill slots for chunk lengths 1..CHUNK, sharing one memory pool (only one
+    prefill chunk runs at a time and every output is copied to a static buffer).
+    Returns None if capture failed, so the engine uses the model's forward."""
+    key = id(engine.model)
+    if key not in _PREFILL:
+        on_cuda = str(engine.device).startswith("cuda")
+        pool = torch.cuda.graph_pool_handle() if on_cuda else None
+        t = time.perf_counter()
+        slots: dict[int, _Slot] | None = {}
+        try:
+            for n in range(CHUNK, 0, -1):       # largest first: the pool is sized once
+                s = _Slot(engine, n, pool=pool)
+                if on_cuda:
+                    s.capture_all()
+                slots[n] = s
+            if on_cuda:
+                torch.cuda.synchronize()
+            print(f"[two-clocks] prefill slots 1..{CHUNK} ready in {time.perf_counter() - t:.1f} s "
+                  f"(graphs: {on_cuda})", flush=True)
+        except Exception as e:  # never crash the judge: fall back to the model's forward
+            print(f"[two-clocks] prefill graph capture failed ({e!r}); using the model's forward")
+            slots = None
+            if on_cuda:
+                torch.cuda.synchronize()
+        _PREFILL[key] = slots
+    return _PREFILL[key]
 
 
 def make_engine(context, variant: Literal["optimized", "ablation", "baseline"]) -> InferenceEngine:

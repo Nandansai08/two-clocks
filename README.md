@@ -1,20 +1,48 @@
 # Drafts on Two Clocks
 
-IICPC Hackathon '26, Algorithmic Inference & LLM Theory track. An inference engine for
-Qwen2.5-1.5B (FP16, one Colab T4) that schedules prefill and decode to cut time to first
-token and the worst stall of running streams, while keeping the exact greedy output.
+IICPC Hackathon '26, Algorithmic Inference & LLM Theory track. Author: **Nandan**
+([Nandansai08](https://github.com/Nandansai08)).
 
-Author: **Nandan** ([Nandansai08](https://github.com/Nandansai08)).
+This is an inference engine for Qwen2.5-1.5B (FP16, one Colab T4). It shortens two
+waits:
 
-## Reproduce `results/practice.json` (one command)
+- **time to first token (TTFT)**, how long a new request waits for its first token;
+- **worst gap**, the longest pause in a request that is already streaming.
 
-On a Colab **T4** runtime (Runtime → Change runtime type → T4 GPU; check with `nvidia-smi`):
+Every token it emits is identical to the greedy output of the reference engine.
 
-```bash
-bash run_practice.sh
-```
+The engine never changes *what* is computed for a request. It uses two mechanisms:
 
-The whole Colab cell, from a fresh runtime:
+1. **CUDA-graph exact execution.** This changes *how the work is launched*. Every
+   fixed-shape part of a forward pass is recorded once as a CUDA graph and replayed.
+   Only the KV-cache append and the attention over the growing cache run as normal
+   PyTorch calls. This applies to both clocks, decode and prefill.
+2. **Exact prefix reuse.** This skips work already done earlier in the same replay. A
+   prompt that starts with the same full 128-token chunks as an earlier prompt copies
+   those KV rows instead of recomputing them. A prompt identical to an earlier one copies
+   that request's tokens.
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [Reproduce `results/practice.json`](#reproduce-resultspracticejson-one-command)
+3. [Repository layout](#repository-layout)
+4. [How one step works](#how-one-step-works)
+5. [Why the output stays exact](#why-the-output-stays-exact)
+6. [Mechanism 1: CUDA-graph exact execution](#mechanism-1-cuda-graph-exact-execution)
+7. [Mechanism 2: exact prefix reuse](#mechanism-2-exact-prefix-reuse)
+8. [Variants](#variants)
+9. [Measuring and testing](#measuring-and-testing)
+10. [Results](#results)
+11. [What we tried that did not work](#what-we-tried-that-did-not-work)
+12. [Known limits](#known-limits)
+13. [Environment](#environment)
+14. [Contributions](#contributions)
+
+## Quick start
+
+Use a Colab runtime with a **T4 GPU** (Runtime → Change runtime type; check with
+`nvidia-smi`). From a fresh runtime:
 
 ```bash
 !git clone https://github.com/Nandansai08/two-clocks.git /content/two-clocks
@@ -22,147 +50,352 @@ The whole Colab cell, from a fresh runtime:
 !bash run_practice.sh
 ```
 
-The script works from any directory. It does four things:
+Or, from the repo root:
 
-1. Installs the pinned environment (`benchmark/setup_t4.py`, from the kit).
-2. Tokenizes the public workloads (`benchmark/prepare_inputs.py`, from the kit).
-3. Runs `driver.py`: baseline, optimized and ablation, three trials each, on both Burst and
-   Pressure, after the warmup the problem statement prescribes. It writes the raw
-   `results/practice.json` in the required format, and `results/summary.json` with the
-   exact-request fraction against a single-request oracle, makespan, p95 TTFT, p95 worst
-   gap and peak allocated MiB for every trial.
-4. Runs `summarize.py`, which recomputes the medians from the raw file alone and writes
+```bash
+bash run_practice.sh        # install, tokenize the public inputs, run the practice experiment
+python live_check.py        # rehearsal of the live check: mini-trace, exactness, timestamps
+```
+
+The judge's adapter is `submission.py`, which exports `make_engine(context, variant)`.
+The variants that count are `optimized` and `ablation`.
+
+## Reproduce `results/practice.json` (one command)
+
+```bash
+bash run_practice.sh
+```
+
+On a Colab T4 this does four things (the script works from any directory):
+
+1. installs the pinned environment (`benchmark/setup_t4.py`, unchanged from the kit);
+2. tokenizes the public workloads into `public-inputs.json` (`benchmark/prepare_inputs.py`);
+3. runs `driver.py`, which replays Burst and Pressure for **baseline, optimized and
+   ablation**, three timed trials each, and checks every token against a
+   single-request oracle;
+4. runs `summarize.py`, which recomputes the medians from the raw file alone and writes
    `results/practice-summary.json`.
 
-## Results on a Colab T4 (`results/practice.json`)
+It writes three files:
 
-Medians of three trials, measured by Nandan on a Colab T4 (torch 2.12.0+cu126, transformers
-5.15.1, Qwen2.5-1.5B at revision `8faed761`). Recompute them with
-`python summarize.py results/practice.json`.
+| File | Contents |
+| --- | --- |
+| `results/practice.json` | The required raw output: per trial `token_ids`, `scheduled_arrival_ms`, `commit_ms`, `peak_allocated_mib` |
+| `results/summary.json` | Per variant: exact-request fraction, makespan, p95 TTFT, p95 worst gap, peak MiB (median of 3) |
+| `results/trace.json` | One extra traced replay per variant: the engine's per-step counters (see [Per-step counters](#per-step-counters)) |
 
-| Workload | Variant | Agrees with baseline | Makespan (ms) | p95 TTFT (ms) | p95 worst gap (ms) | Peak MiB |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Burst | baseline | 1.00 | 11471 | 8205 | – | 3044 |
-| Burst | optimized | 1.00 | 6887 | 4890 | – | 3306 |
-| Burst | ablation | 1.00 | 11466 | 7665 | – | 3306 |
-| Pressure | baseline | 1.00 | 13209 | 11858 | 415 | 3321 |
-| Pressure | optimized | 1.00 | 8574 | 7538 | 202 | 3321 |
-| Pressure | ablation | 1.00 | 13238 | 11882 | 395 | 3321 |
+The driver follows the kit's practice protocol:
 
-- Every token of every trial matches the baseline. During the run, `driver.py` also checked
-  every request against the single-request oracle.
-- Optimized vs baseline: Burst p95 TTFT is 1.68× lower. Pressure p95 worst gap is 2.06× lower.
-  Both makespans and the Pressure p95 TTFT are well inside the 125% guard.
-- The ablation runs the same code as the baseline, so the gap between them (for example
-  7665 vs 8205 ms Burst TTFT) shows the run-to-run noise.
-- In Burst, ablation's peak MiB is about 260 MiB above baseline. That is because the CUDA
-  graphs captured for `optimized` stay allocated in the process while ablation runs after it.
+- it warms up first with 32 × token 17 and 160 × token 21, 3 tokens each;
+- it creates a fresh engine per trial and resets the peak memory statistics;
+- it releases requests at their scheduled times on a monotonic clock;
+- it fires the Pressure trigger on the first 4th-token commit of a steady stream;
+- it stops when every request has its full budget.
 
-## Files
+## Repository layout
 
 | Path | What it is |
 | --- | --- |
-| `submission.py` | The judge adapter: `make_engine(context, variant)` and the engine itself |
-| `driver.py` | Practice replay driver, oracle, exactness check and metrics |
-| `run_practice.sh` | The one command that reproduces `results/practice.json` |
-| `summarize.py` | Recomputes every report metric from a raw results file (no GPU needed) |
-| `live_check.py` | Rehearsal of the live check: mini-trace, exactness, timestamp table |
-| `stress.py` | Random traces inside the official envelope, exactness only (T4) |
-| `diag.py` | Which batched operations are bit-identical on the T4, and how fast |
+| `submission.py` | The judge adapter and the whole engine: scheduler, CUDA-graph decode and prefill, reference paths |
+| `driver.py` | Practice replay driver: warmup, timed replays, oracle, exactness check, metrics, traces |
+| `live_check.py` | Rehearsal of the live technical check (mini-trace, exactness, timestamp table, scheduler steps) |
+| `stress.py` | Exactness over random traces inside the official envelope (T4) |
+| `diag.py` | Bit-identity and speed of each building block on the T4 (batched ops, chunk sizes, graph decode, graph prefill) |
 | `tests/test_engine.py` | CPU logic tests on a tiny random Qwen2 (no downloads) |
-| `results/practice.json` | Raw T4 output of the public practice command |
-| `benchmark/` | The kit's input converter and T4 setup script, unchanged |
-| `public-workloads.json`, `adapter-canary.json` | From the kit, unchanged |
-| `report.pdf` | Hand-typed project report |
+| `run_practice.sh` | The one-command reproduction |
+| `summarize.py` | Recomputes every report metric from a raw results file (no GPU needed) |
+| `results/` | `practice.json` (required), `summary.json`, `trace.json` |
+| `benchmark/`, `public-workloads.json`, `adapter-canary.json` | From the kit, unchanged |
+| `report.pdf` | The team's hand-typed report |
 
-## How the engine works (current version)
+### Where to look in `submission.py`
 
-Each `step(arrivals, emit)` call does the following:
-
-1. Queue the new arrivals, and admit FIFO up to 8 active requests.
-2. Advance every decoding request by one token.
-3. Run one prefill chunk for the oldest request still in prefill. When its last chunk
-   finishes, emit its first token.
-4. Retire finished requests and backfill from the queue.
-
-Each request owns its own KV cache. Every token is `argmax` of the target logits, with the
-lowest id winning a tie. EOS is treated like any other token, so every request emits its
-full budget.
-
-Every prefill chunk is 128 tokens, the same as the oracle's. `diag.py` showed that 256-
-and 512-token chunks are not bit-identical, so the chunk size never changes.
-
-**Mechanism: CUDA-graph exact decode** (`_graph_decode` and `_Slot` in `submission.py`).
-On a T4, a 1-token decode of this model is dominated by Python and kernel-launch overhead,
-not by GPU maths:
-
-- Each decoding request still runs the oracle's exact kernels on its own `[1, 1, H]`
-  tensors, so its tokens are bit-identical.
-- Every fixed-shape part of the step is recorded once into CUDA graphs and replayed: the
-  embedding, RoPE, norms, projections, MLP and LM head.
-- Only the KV-cache append and the attention over the growing cache run eagerly, using the
-  model's own attention call.
-- If graph capture fails, the engine runs the same segments eagerly. It stays exact, just
-  slower.
-
-| Variant | Decode |
+| What | Where |
 | --- | --- |
-| `optimized` | CUDA-graph exact decode |
-| `ablation` | mechanism off: one ordinary forward per request. With one mechanism, this equals the baseline |
-| `hybrid` | experiment: per-request attention plus batched-GEMM MLP. Exact on the T4, about 1.25× |
-| `padded` | experiment: one left-padded forward for all requests. About 5× per step, but **not fp16-exact** |
-| `baseline` | the reference engine (practice only) |
+| Variant table (which path each variant uses) | `VARIANTS` |
+| One engine step (admission, decode, prefill, retire) | `InferenceEngine.step` |
+| Reference prefill and decode (one model forward) | `_prefill_chunk`, `_single_decode` |
+| CUDA-graph decode | `_graph_decode` |
+| CUDA-graph prefill | `_graph_prefill`, `_layer_masks` |
+| Prefix reuse (chunks and repeated prompts) | `_on_admit`, `_reuse_chunks`, `_remember_chunk`, `_follow`, `_copy_cache` |
+| Graph segments (the model's code split around attention) | `_Slot` |
+| Building the graphs once per process | `_graph_slots` (decode), `_prefill_slots` (prefill) |
+| Experiments that are kept for the report | `_batched_decode` (padded), `_exact_batched_decode` (hybrid) |
 
-History, useful for the report: the first version used `padded` decode and 512-token
-chunks. It was exact on both practice traces and about 3× faster. But `stress.py` found
-flipped tokens in 11 of 20 random traces on the T4, mostly at near-ties after very short
-prompts. `diag.py` then traced the cause to matrix shapes that differ from the oracle's. On the T4,
-even batched GEMMs (other than a 1-row `bmm` for the MLP) and batched RMSNorm change
-rounding. So requests are not batched at all. The speed comes from removing launch overhead
-instead.
+## How one step works
 
-## Live check rehearsal
+The judge calls `engine.step(arrivals, emit)` again and again. Each call does this:
 
-```bash
-python live_check.py          # Colab T4, after run_practice.sh
-python live_check.py --tiny   # CPU, tiny random model
+```
+step(arrivals, emit)
+ ├─ queue the new arrivals; admit FIFO while fewer than 8 are active
+ │     (on admission: an identical earlier prompt makes this request a follower;
+ │      otherwise it copies any full chunks an earlier request already computed)
+ ├─ 1.  DECODE  every request that has finished its prompt gets exactly one new token
+ ├─ 1b. FOLLOW  each follower emits the tokens its leader has committed (≤ 8 per step)
+ ├─ 2.  PREFILL the oldest request still reading its prompt first copies any newly
+ │              available chunks, then runs one chunk of up to 128 tokens; if that was
+ │              its last chunk, its first token is emitted now
+ └─ retire requests that have their full budget, and admit from the queue
 ```
 
-It runs a mini-trace shaped like the judges' one (four short burst requests; four steady
-streams then two long prompts) with the optimized adapter. It checks every token against
-the oracle and prints each request's arrival, first commit, TTFT and worst gap, plus the
-commit times of one steady stream. It writes `results/live-check.json`.
+- **Decode comes first**, so a streaming request never waits behind a long prompt for
+  more than one chunk. That bounds the worst gap.
+- **One chunk per step** keeps that bound small. A longer prompt takes more steps, and
+  running streams keep getting tokens in between.
+- **Cache ownership:** each request owns a private `DynamicCache`. Nothing is shared
+  between requests, so one request can never change another's numbers.
+- **Token rules:** every token is `argmax` of the logits, with the lowest id winning a
+  tie. EOS is an ordinary token, so every request emits exactly `output_tokens` tokens.
 
-## Testing
+Apart from prefix reuse, this schedule is the same as the reference baseline's. The rest
+of the speed-up comes from how each forward is executed.
+
+## Why the output stays exact
+
+The oracle runs each request alone, with 128-token prefill chunks. In FP16 on a T4,
+**changing a matrix's shape changes the rounding**: cuBLAS picks a different kernel or
+tiling, and near-tied logits can flip. We measured this with `diag.py` and `stress.py`
+(see [What we tried](#what-we-tried-that-did-not-work)). So the engine keeps three
+things identical to the oracle:
+
+1. **The same shapes.** Each request is computed on its own `[1, n, H]` tensors. Prefill
+   chunks are always 128 tokens, and the last chunk keeps its natural length.
+2. **The same kernels in the same order.** The graph segments are the model's own code
+   (`Qwen2DecoderLayer`, `Qwen2RMSNorm`, `apply_rotary_pos_emb`, the LM head on the last
+   position), copied line by line.
+3. **The same attention.** The attention call is the model's own attention function,
+   with the causal mask built by the model's own `create_causal_mask` for that chunk.
+
+A CUDA graph replays exactly the kernels that were recorded, with the same launch
+parameters, so its results are bit-identical to running them eagerly. Prefix reuse copies
+rows that were produced by exactly the computation the oracle would run (see
+[Mechanism 2](#mechanism-2-exact-prefix-reuse)). `diag.py` checks
+logits *and* KV caches bit for bit on the T4, and `stress.py` checks whole random
+traces.
+
+## Mechanism 1: CUDA-graph exact execution
+
+On a T4, a forward of this model through Transformers spends much of its time in Python
+and kernel launches, not in GPU maths. A 1-token decode issues several hundred small
+kernel launches.
+
+A forward of `n` tokens is split into **segments around each layer's attention**:
+
+| Segment | Contents | How it runs |
+| --- | --- | --- |
+| `"pre"` | embedding, RoPE (cos/sin), layer 0 norm + q/k/v projections + rotary | CUDA graph |
+| attention of layer `l` | append k/v to this request's cache, attention over the whole cache | eager, the model's own call |
+| `l` | layer `l` o_proj + residual + norm + MLP + residual, then layer `l+1` norm + q/k/v | CUDA graph |
+| `l = last` | ... final norm + LM head on the last position | CUDA graph |
+
+The attention stays eager because its shape grows with every token.
+
+One set of segments with its static buffers is a **slot** (`_Slot`). Slots are built
+once per process, on the first `make_engine` call, which is the warmup. They hold no
+request state between uses, the way compiled code holds none.
+
+- **Decode slots:** 8 slots with `n = 1`. A step with `N` decoding requests uses slots
+  `0..N-1`, each with its own memory pool.
+- **Prefill slots:** one slot for every chunk length `n = 1..128`. Full chunks use
+  `n = 128`. The last chunk of a non-aligned or short prompt uses its own length. Only
+  one prefill runs at a time, so all prefill slots share one memory pool.
+
+If graph capture fails for any reason, the engine prints a message. Decode then runs the
+same segments eagerly, and prefill uses the model's forward. Both are still exact, only
+slower.
+
+### Why this helps both clocks
+
+- **Worst gap (Pressure):** a stall is one step, which is the decode of every running
+  stream plus one prefill chunk. Both parts get cheaper.
+- **TTFT (Burst):** a request's first token waits for its prefill chunks and for the
+  decode steps of earlier requests. Both get cheaper. The queued requests (more than 8)
+  wait for slots to free up, so faster decode also brings their first token forward.
+
+## Mechanism 2: exact prefix reuse
+
+The rules allow reusing prefixes of inputs already seen in the current replay. The
+oracle prefills each prompt alone, in 128-token chunks. So the KV rows of chunk `c`, and
+the logits at its last position, depend only on the tokens up to the end of chunk `c`. If
+an earlier request in this replay had the same tokens up to there, its rows are exactly
+what this request would compute.
+
+- **Shared full chunks** (`_reuse_chunks`). Each request's full chunks get a hash chain,
+  and `chunk_index` maps each hash to the request that computed that chunk. A new or
+  prefilling request copies the longest run of matching chunks into a fresh cache. The
+  tokens are compared as well as the hashes. If the whole prompt is covered, its first
+  token is the argmax the earlier request saw at the end of that chunk. That argmax is
+  saved on the GPU when the chunk runs, so no extra sync is needed.
+- **Only full chunks are shared.** A shorter last chunk has a different matrix shape, so
+  it would not be bit-identical. For example, a 300-token prompt can reuse 256 tokens
+  from a 512-token prompt, but a 128-token prompt cannot take its rows from inside a
+  longer prompt's partial chunk.
+- **Repeated prompts** (`_on_admit`, `_follow`). An identical prompt has an identical
+  greedy output. The new request becomes a *follower*: each step it commits the tokens
+  its leader has already committed, at most 8 per step as the rules require. If it needs
+  more tokens than the leader produced, it continues from a copy of the leader's KV
+  state. That state holds the prompt and every token but the last, which is the next
+  input, the same state the oracle would have at that point.
+- **Copies, never shared references** (`_copy_cache`). Each copy is a contiguous cache of
+  its own, built the same way the model builds one. The source cache is never modified.
+
+All of this state lives in the engine object. A new `make_engine` call starts with
+nothing, as the rules require. Nothing is carried between trials.
+
+In the public practice traces, every prompt is built from one of eight topic texts, so:
+
+- `b8` repeats `b0` and `b10` repeats `b2`, so both are followers;
+- `b9` is the first 256 tokens of `b1` and `b11` is the first 128 of `b3`, so both get
+  their first token with no prefill;
+- in Pressure, `p2`–`p5` each start with a steady stream's 128-token prompt.
+
+## Variants
+
+| Variant | Decode | Prefill | Prefix reuse | Use |
+| --- | --- | --- | --- | --- |
+| `optimized` | CUDA graphs | CUDA graphs | on | the submitted engine |
+| `ablation` | one model forward per request | one model forward per chunk | on | mechanism 1 (CUDA graphs) switched off, everything else unchanged |
+| `no-prefix-cache` | CUDA graphs | CUDA graphs | off | mechanism 2 switched off, everything else unchanged |
+| `decode-graphs` | CUDA graphs | one model forward per chunk | off | earlier version: how much the prefill graphs add |
+| `hybrid` | per-request attention + batched-GEMM MLP | model forward | off | experiment: exact on the T4, about 1.25× |
+| `padded` | one left-padded forward for all requests | model forward | off | experiment: about 5× per step, **not FP16-exact** |
+| `baseline` | one model forward per request | one model forward per chunk | off | the kit's reference engine (practice only) |
+
+`ablation` and `no-prefix-cache` each differ from `optimized` in exactly one mechanism.
+
+## Measuring and testing
 
 ```bash
-python tests/test_engine.py             # CPU, tiny model
-python driver.py --tiny --trials 1      # CPU replay of both workloads; writes results/tiny-practice.json
-python stress.py --traces 20            # T4: random traces inside the official envelope, exactness only
-python diag.py                          # T4: which batched operations are bit-identical, and how fast
+python tests/test_engine.py                      # CPU, tiny random model, a few seconds
+python driver.py --tiny --trials 1               # CPU replay of both workloads; writes results/tiny-practice.json
+python stress.py --traces 20                     # T4: 20 random in-envelope traces, exactness only
+python diag.py                                   # T4: bit-identity + speed of every building block
+python live_check.py                             # T4: live-check rehearsal
+python driver.py --variants no-prefix-cache,decode-graphs --out results/extra-variants.json   # T4: extra variants
 ```
 
-`driver.py --variants optimized --out results/other.json` runs only some variants.
+**Rule:** after any change to the engine, run `stress.py` on the T4. Every trace must be
+fully exact.
 
-The CPU tests cover:
+### What the CPU tests cover
 
-- 1-token prompts,
-- 1-token and 64-token outputs,
-- more than 8 queued requests,
-- shared and near-matching prefixes,
-- non-aligned lengths,
-- staggered arrivals,
-- argmax ties.
+All variants are checked against the oracle with:
 
-All three variants match the oracle exactly in fp32.
+- 1-token prompts, and 1-, 2-, 7- and 64-token outputs;
+- more than 8 queued requests;
+- shared and nearly matching prefixes;
+- prompt lengths around every chunk boundary (1, 127, 128, 129, 255, 256, 257, 767, 768);
+- staggered arrivals;
+- argmax ties (the lowest id wins);
+- prefix reuse: repeated prompts with shorter, equal and longer budgets (follow, then
+  continue from the leader's state), chunk-aligned prefixes, near matches and
+  non-aligned shared prefixes. The KV cache after reuse is compared bit for bit with the
+  same request run alone;
+- the per-step counters adding up (every prompt token prefilled once, one first token per request).
 
-**Rule:** after any change, run `stress.py` on the T4. Every trace must be fully exact.
+The CPU model is FP32, so these tests check logic. FP16 rounding is checked on the T4 by
+`diag.py` and `stress.py`.
+
+### Per-step counters
+
+With `TWO_CLOCKS_TRACE=1`, or `engine.enable_trace()`, the engine records one entry per
+step:
+
+```json
+{"t_ms": 812.4, "decoded": ["b0", "b1", "b2"], "decode_ms": 61.2, "followed": {"b8": 8},
+ "prefill": {"rid": "b3", "start": 128, "tokens": 128, "path": "graph", "first_token": true},
+ "prefill_ms": 21.7,
+ "reuse": [{"rid": "b9", "kind": "chunks", "source": "b1", "start": 0, "tokens": 256}],
+ "active": 8, "queued": 4}
+```
+
+`reuse` events have three kinds:
+
+- `chunks`: KV rows copied from an earlier request;
+- `follow`: the request became a follower of an identical prompt;
+- `fork`: a follower continued on its own from its leader's state.
+
+`path` is `graph` for a chunk replayed from CUDA graphs, `segments` for the same code run
+eagerly (on CPU), and `model` for the model's own forward. Tracing synchronises the GPU
+after each phase, so timed runs leave it off. `driver.py` adds one traced replay per
+variant to `results/trace.json`, together with a summary for each one:
+
+- milliseconds per decoded request;
+- milliseconds per full prefill chunk;
+- the longest step;
+- the number of chunks that were graphed;
+- the prompt tokens reused, the followers, and the tokens they copied.
+
+## Results
+
+From `results/summary.json`, Colab T4, median of 3 trials. Every variant is exact on
+every request.
+
+| Workload | Metric | baseline | optimized | ablation |
+| --- | --- | ---: | ---: | ---: |
+| Burst | p95 TTFT (ms) | 8205 | 4890 | ≈ baseline |
+| Pressure | p95 worst gap (ms) | 415 | 202 | ≈ baseline |
+
+> These numbers are from the engine with graph decode only (now the `decode-graphs`
+> variant). They will be replaced after the next T4 run of `run_practice.sh` with graph
+> prefill. See `results/summary.json` for makespan, Pressure TTFT and peak memory.
+
+On the T4, one decode step for 8 requests (`diag.py`, section E) took:
+
+| Path | Time |
+| --- | ---: |
+| 8 single forwards | 352 ms |
+| CUDA-graph decode | 157 ms (2.24× faster) |
+| padded batch (not exact) | 57 ms |
+
+## What we tried that did not work
+
+These came before the current design, and are useful for the report:
+
+1. **Padded batched decode plus 512-token chunks.** This was the first version. It was
+   about 3× faster and exact on both practice traces. But `stress.py` found flipped
+   tokens in 11 of 20 random traces, mostly at near-ties after very short prompts.
+2. **Finding the cause.** `diag.py` showed that on the T4, every batched operation
+   changes rounding except a batched GEMM of 1-row products (`bmm`) for the MLP. That
+   includes plain batched `F.linear`, batched RMSNorm, a batched LM head, and 256- or
+   512-token prefill chunks.
+3. **Hybrid decode.** This used per-request attention and norms with a `bmm` MLP. It was
+   exact (20 of 20 stress traces), but only about 1.25× faster.
+4. **CUDA-graph decode.** Every request was kept on the oracle's exact kernels, and the
+   launch overhead was removed instead. This gave 2.24× per decode step, with 20 of 20
+   stress traces exact.
+5. **CUDA-graph prefill.** The same idea, applied to the other clock.
+6. **Exact prefix reuse.** After a mentor confirmed that any optimisation is allowed if
+   the outputs stay exact, we added reuse of full chunks and repeated prompts. Together
+   with step 5, this is the current `optimized` variant.
+
+## Known limits
+
+- **Prefill graphs take time to build.** The engine records 128 chunk lengths × 29
+  segments once per process, during warmup. `diag.py` prints how long this takes.
+- **Requests are never batched.** Batching would be faster, but it is not FP16-exact on
+  this GPU. So decode costs grow linearly with the number of running streams.
+- **The schedule is fixed FIFO** with one prefill chunk per step. Simulations of
+  shortest-prompt-first and of extra chunks per step gave small or mixed changes, and
+  extra chunks lengthen the worst gap.
+- **Prefix reuse helps only when prompts share full 128-token chunks** or repeat
+  exactly. Prompts that diverge inside the first chunk gain nothing. Reused caches stay
+  in memory until the replay ends.
+- **Peak memory includes the graph pools**, which persist across replays in the same
+  process.
 
 ## Environment
 
-The scored environment is torch 2.12.0+cu126, transformers 5.15.1, and the pinned Qwen2.5-1.5B
-revision `8faed761d45a263340a0528343f099c05c9a4323`. `requirements.txt` is empty because the
-kit's environment is enough.
+The scored environment is:
+
+- torch 2.12.0+cu126;
+- transformers 5.15.1;
+- the pinned Qwen2.5-1.5B revision `8faed761d45a263340a0528343f099c05c9a4323`.
+
+`requirements.txt` is empty because the kit's environment is enough. The engine also
+runs on newer Transformers versions, where the cache argument is called `cache` instead
+of `past_key_values`.
 
 ## Contributions
 
