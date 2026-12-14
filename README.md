@@ -439,6 +439,24 @@ fresh runtime (`python judge_checks.py`); it writes `results/judge-checks.json`.
   that computes logits for every position of the final chunk could round the last row
   differently in FP16. The script counts how often that would change the first token.
 
+Results on the Colab T4 (14 Dec, `results/judge-checks.json`):
+
+- **Warmup:**
+  - The model load took 40 s, leaving 2945 MiB allocated.
+  - The first `make_engine("optimized")`, which captures all the graphs, took 19.9 s and
+    peaked at 3342 MiB, about 400 MiB more than the model alone.
+  - A second `make_engine` call took 0.2 ms, because the graphs are reused.
+  - The kit's warmup replay took 349 ms.
+  - Running a prompt length for the first time cost the same as running it again, except
+    for one length (5 tokens: 58 ms the first time, 38 ms the second).
+- **First-token logits:** across 220 prompts (every public prompt plus 200 cuts and random
+  prompts of 1–768 tokens):
+  - The first-token argmax never differed between the two conventions (0/220).
+  - The last-position logits themselves were bit-identical in only 25 of 220 prompts.
+    Elsewhere they differed by up to 0.0156.
+  - The smallest top-1 vs top-2 margin seen was also 0.0156.
+  - So a flip is possible in principle on a near-tie, but none occurred in this sample.
+
 ## Known limits
 
 - **Prefill graphs take time to build.** The engine records 128 chunk lengths × 29
