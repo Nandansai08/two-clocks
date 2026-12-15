@@ -126,7 +126,9 @@ class InferenceEngine:
         self.model = context.target
         self.device = context.device
         self.eos_id = context.eos_id
-        self.max_active = int(getattr(context, "max_active", 8))
+        self.max_active = min(8, int(getattr(context, "max_active", 8)))
+        if self.max_active < 1:
+            raise ValueError("max_active must be positive")
         if variant not in VARIANTS:
             raise ValueError(f"unknown variant {variant!r}; expected one of {sorted(VARIANTS)}")
         self.variant = variant
@@ -682,11 +684,11 @@ class _Slot:
 def _graph_slots(engine) -> list[_Slot]:
     """Decode slots (n = 1). Each slot has its own memory pool."""
     key = id(engine.model)
-    if key not in _SLOTS:
+    if len(_SLOTS.get(key, ())) < engine.max_active:
         on_cuda = str(engine.device).startswith("cuda")
         t = time.perf_counter()
-        slots = []
-        for _ in range(engine.max_active):
+        slots = list(_SLOTS.get(key, ()))
+        for _ in range(len(slots), engine.max_active):
             s = _Slot(engine, 1, pool=torch.cuda.graph_pool_handle() if on_cuda else None)
             if on_cuda:
                 try:
