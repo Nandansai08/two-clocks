@@ -265,7 +265,9 @@ class InferenceEngine:
             keys, h, p = [], None, r.prompt_ids
             for c in range(len(p) // CHUNK):
                 h = hash((h, tuple(p[c * CHUNK:(c + 1) * CHUNK])))
-                keys.append(h)
+                # Equal prompt slices alone cannot rule out a hit on this
+                # request's own earlier, shorter KV state after a collision.
+                keys.append((c, h))
             r.chunk_keys = keys
         return r.chunk_keys
 
