@@ -28,7 +28,7 @@ import torch
 from transformers.cache_utils import DynamicCache
 
 from driver import load_real, load_tiny
-from submission import _Req, _prefill_slots, make_engine
+from submission import CHUNK, _Req, _graph_slots, _prefill_slots, make_engine
 
 
 def clone_cache(c: DynamicCache, n_layers: int) -> DynamicCache:
@@ -102,6 +102,8 @@ def timeit(eng, reqs, snap, fn, reps=5):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tiny", action="store_true")
+    ap.add_argument("--coverage", action="store_true",
+                    help="check all decoder counts and prefill tails, fail on fallback or mismatch")
     ap.add_argument("--inputs", type=Path, default=Path("public-inputs.json"))
     ap.add_argument("--out", type=Path, default=Path("results/diag.json"))
     args = ap.parse_args()
@@ -162,7 +164,7 @@ def main():
         graph = lambda rs: eng._graph_decode(rs, None)
         g_ok = True
         g_rows = {}
-        for n in (1, 2, 4, 8):
+        for n in (range(1, 9) if args.coverage else (1, 2, 4, 8)):
             res = compare(eng, reqs[:n], snap8[:n], graph)
             g_rows[n] = res
             g_ok &= res["bit_identical"]
@@ -223,11 +225,17 @@ def main():
 
         print("\nF. CUDA-graph prefill vs the model's forward (every chunk: logits + KV)")
         t = time.perf_counter()
-        _prefill_slots(eng)
+        slots = _prefill_slots(eng)
         report["prefill_graph_build_s"] = time.perf_counter() - t
+        if slots is None:
+            raise RuntimeError("prefill capture failed, no graphs to compare")
+        report["captured"] = dict(decode=sum(s.use_graphs for s in _graph_slots(eng)),
+                                  prefill=sum(s.use_graphs for s in slots.values()))
         g2 = torch.Generator().manual_seed(1)
         f_ok, f_rows = True, {}
         lengths = (1, 2, 3, 5, 77, 127, 128, 129, 300, 513, 640, 767, 768)
+        if args.coverage:
+            lengths = sorted(set(lengths) | {4} | set(range(CHUNK + 1, 2 * CHUNK + 1)))
         for n in lengths:
             p = [int(x) for x in torch.randint(0, vocab, (n,), generator=g2)]
             a, b = _Req("a", p, 1), _Req("b", p, 1)
@@ -280,6 +288,11 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1, default=str) + "\n")
     print(f"wrote {args.out}")
+    if args.coverage:
+        if not args.tiny and report["captured"] != dict(decode=8, prefill=CHUNK):
+            raise SystemExit(f"Incomplete graph capture: {report['captured']}")
+        if not report["graph"]["ok"] or not report["prefill_graph"]["ok"]:
+            raise SystemExit("Graph logits or KV state differed from the reference")
 
 
 if __name__ == "__main__":
