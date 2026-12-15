@@ -64,6 +64,7 @@ import inspect
 import os
 import time
 from typing import Callable, Literal
+from weakref import WeakKeyDictionary
 
 import torch
 from transformers.cache_utils import DynamicCache
@@ -527,9 +528,11 @@ class InferenceEngine:
 # engine, like compiled code.
 #   decode:  max_active slots with n = 1; a step with N decoders uses slots 0..N-1.
 #   prefill: one slot for every chunk length n = 1..128 (one prefill per step).
-_SLOTS: dict[int, list["_Slot"]] = {}
-_PREFILL: dict[int, dict[int, "_Slot"] | None] = {}
-_MASKS: dict[tuple, list] = {}
+# Graphs refer to a specific model's weights. An integer id can be recycled
+# after that wrapper dies, even while its submodules are held by the slots.
+_SLOTS = WeakKeyDictionary()
+_PREFILL = WeakKeyDictionary()
+_MASKS = WeakKeyDictionary()
 
 
 def _copy_cache(src: DynamicCache, n_layers: int, end: int | None = None) -> DynamicCache:
@@ -558,8 +561,9 @@ def _layer_masks(engine, s: "_Slot", cache: DynamicCache, start: int) -> list:
     """The attention mask of every layer for a chunk of s.n tokens after `start`
     cached tokens, built exactly as Qwen2Model.forward builds it. It depends only
     on (n, start), so it is computed once and reused."""
-    key = (id(engine.model), s.n, start)
-    if key not in _MASKS:
+    masks = _MASKS.setdefault(engine.model, {})
+    key = (s.n, start)
+    if key not in masks:
         from transformers import masking_utils
         base = engine.model.model
         # Positional arguments: (config, inputs_embeds, attention_mask, cache, position_ids),
@@ -569,8 +573,8 @@ def _layer_masks(engine, s: "_Slot", cache: DynamicCache, start: int) -> list:
         if getattr(base, "has_sliding_layers", False):
             mapping["sliding_attention"] = masking_utils.create_sliding_window_causal_mask(*args)
         types = getattr(base.config, "layer_types", None) or ["full_attention"] * engine.n_layers
-        _MASKS[key] = [mapping[types[li]] for li in range(engine.n_layers)]
-    return _MASKS[key]
+        masks[key] = [mapping[types[li]] for li in range(engine.n_layers)]
+    return masks[key]
 
 
 class _Slot:
@@ -683,7 +687,7 @@ class _Slot:
 
 def _graph_slots(engine) -> list[_Slot]:
     """Decode slots (n = 1). Each slot has its own memory pool."""
-    key = id(engine.model)
+    key = engine.model
     if len(_SLOTS.get(key, ())) < engine.max_active:
         on_cuda = str(engine.device).startswith("cuda")
         t = time.perf_counter()
@@ -711,7 +715,7 @@ def _prefill_slots(engine) -> dict[int, _Slot] | None:
     """Prefill slots for chunk lengths 1..CHUNK, sharing one memory pool (only one
     prefill chunk runs at a time and every output is copied to a static buffer).
     Returns None if capture failed, so the engine uses the model's forward."""
-    key = id(engine.model)
+    key = engine.model
     if key not in _PREFILL:
         on_cuda = str(engine.device).startswith("cuda")
         pool = torch.cuda.graph_pool_handle() if on_cuda else None
