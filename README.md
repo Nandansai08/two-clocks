@@ -11,7 +11,7 @@ waits:
 
 Every token it emits is identical to the greedy output of the reference engine.
 
-The engine never changes *what* is computed for a request. It uses two mechanisms:
+The engine never changes *what* is computed for a request. It uses three mechanisms:
 
 1. **CUDA-graph exact execution.** This changes *how the work is launched*. Every
    fixed-shape part of a forward pass is recorded once as a CUDA graph and replayed.
@@ -21,6 +21,9 @@ The engine never changes *what* is computed for a request. It uses two mechanism
    prompt that starts with the same full 128-token chunks as an earlier prompt copies
    those KV rows instead of recomputing them. A prompt identical to an earlier one copies
    that request's tokens.
+3. **Drain one.** While requests wait for a slot, a step that runs no prefill chunk and
+   has a free decode slot gives one extra token to the running request closest to its
+   budget. Its slot frees sooner, so the queue moves sooner. Admission stays FIFO.
 
 ## Contents
 
@@ -31,13 +34,14 @@ The engine never changes *what* is computed for a request. It uses two mechanism
 5. [Why the output stays exact](#why-the-output-stays-exact)
 6. [Mechanism 1: CUDA-graph exact execution](#mechanism-1-cuda-graph-exact-execution)
 7. [Mechanism 2: exact prefix reuse](#mechanism-2-exact-prefix-reuse)
-8. [Variants](#variants)
-9. [Measuring and testing](#measuring-and-testing)
-10. [Results](#results)
-11. [What we tried that did not work](#what-we-tried-that-did-not-work)
-12. [Known limits](#known-limits)
-13. [Environment](#environment)
-14. [Contributions](#contributions)
+8. [Mechanism 3: drain one](#mechanism-3-drain-one)
+9. [Variants](#variants)
+10. [Measuring and testing](#measuring-and-testing)
+11. [Results](#results)
+12. [What we tried that did not work](#what-we-tried-that-did-not-work)
+13. [Known limits](#known-limits)
+14. [Environment](#environment)
+15. [Contributions](#contributions)
 
 ## Quick start
 
@@ -103,7 +107,8 @@ The driver follows the kit's practice protocol:
 | `live_check.py` | Rehearsal of the live technical check (mini-trace, exactness, timestamp table, scheduler steps) |
 | `stress.py` | Exactness over random traces inside the official envelope (T4) |
 | `diag.py` | Bit-identity and speed of each building block on the T4 (batched ops, chunk sizes, graph decode, graph prefill) |
-| `tests/test_engine.py` | CPU logic tests on a tiny random Qwen2 (no downloads) |
+| `tests/` | CPU logic tests on a tiny random Qwen2 (no downloads) |
+| `profile_burst.py` | T4 profile of the slowest Burst request: queue wait, phases, kernel launch overlap |
 | `run_practice.sh` | The one-command reproduction |
 | `summarize.py` | Recomputes every report metric from a raw results file (no GPU needed) |
 | `judge_checks.py` | T4 checks for open judge questions: warmup cost, first-token logits convention |
@@ -135,6 +140,8 @@ step(arrivals, emit)
  │     (on admission: an identical earlier prompt makes this request a follower;
  │      otherwise it copies any full chunks an earlier request already computed)
  ├─ 1.  DECODE  every request that has finished its prompt gets exactly one new token
+ ├─ 1a. DRAIN   if requests are queued, no request is in prefill and fewer than 8
+ │              decoded: one more token for the request closest to its budget
  ├─ 1b. FOLLOW  each follower emits the tokens its leader has committed (≤ 8 per step)
  ├─ 2.  PREFILL the oldest request still reading its prompt first copies any newly
  │              available chunks, then runs one chunk of up to 128 tokens; if that was
@@ -151,7 +158,7 @@ step(arrivals, emit)
 - **Token rules:** every token is `argmax` of the logits, with the lowest id winning a
   tie. EOS is an ordinary token, so every request emits exactly `output_tokens` tokens.
 
-Apart from prefix reuse, this schedule is the same as the reference baseline's. The rest
+Apart from prefix reuse and the drain, this schedule is the same as the reference baseline's. The rest
 of the speed-up comes from how each forward is executed.
 
 ## Why the output stays exact
@@ -253,6 +260,35 @@ In the public practice traces, every prompt is built from one of eight topic tex
   their first token with no prefill;
 - in Pressure, `p2`–`p5` each start with a steady stream's 128-token prompt.
 
+## Mechanism 3: drain one
+
+In Burst, the requests that arrive after the first eight spend almost all of their TTFT
+waiting for a slot. With prefix reuse, several of them (`b8`–`b11`) need no prefill at
+all, so their first token comes as soon as they are admitted. A slot frees only when a
+running request has committed its whole budget.
+
+So while the queue is not empty, `_drain_one` gives one extra decode to the running
+request with the fewest tokens left. Its slot frees sooner, and the next request in the
+queue is admitted sooner.
+
+- **Exact.** The extra token is the same per-request decode as every other token, with
+  the same kernels and shapes.
+- **Within the rules.** The rules allow up to 8 commits per request per `step` call. The
+  drain adds at most one.
+- **It never makes the longest step longer.** It runs only in a step with no prefill
+  chunk and fewer than 8 decoders, so that step does at most 8 decodes. A step without the
+  drain can already do 8 decodes, or 7 plus a prefill chunk. So the drain cannot raise the
+  worst gap, the Pressure metric, above what the longest plain step already allows.
+- **Simulated before adoption.** A replay of the public traces with the engine's own
+  scheduling logic on a simulated clock, using the T4 per-operation costs from
+  `results/trace.json` (20.3 ms per decode, 31.5 ms per prefill chunk), gave Burst p95
+  TTFT 3612 ms without the drain (the T4 measured 3606 ms) and 3266 ms with it. The
+  Pressure worst gap was unchanged. These are simulated numbers; see
+  [Results](#results) for T4 measurements.
+- An uncapped version (an extra token in every step with a queue) gained a little more
+  on Burst (3225 ms simulated) but made the longest step 20 ms longer, which could raise
+  the worst gap on other traces, so it was not used.
+
 ## Variants
 
 | Variant | Decode | Prefill | Prefix reuse | Use |
@@ -260,12 +296,15 @@ In the public practice traces, every prompt is built from one of eight topic tex
 | `optimized` | CUDA graphs | CUDA graphs | on | the submitted engine |
 | `ablation` | one model forward per request | one model forward per chunk | on | mechanism 1 (CUDA graphs) switched off, everything else unchanged |
 | `no-prefix-cache` | CUDA graphs | CUDA graphs | off | mechanism 2 switched off, everything else unchanged |
+| `no-drain` | CUDA graphs | CUDA graphs | on | mechanism 3 switched off (plain FIFO steps), everything else unchanged |
 | `decode-graphs` | CUDA graphs | one model forward per chunk | off | earlier version: how much the prefill graphs add |
 | `hybrid` | per-request attention + batched-GEMM MLP | model forward | off | experiment: exact on the T4, about 1.25× |
 | `padded` | one left-padded forward for all requests | model forward | off | experiment: about 5× per step, **not FP16-exact** |
 | `baseline` | one model forward per request | one model forward per chunk | off | the kit's reference engine (practice only) |
 
-`ablation` and `no-prefix-cache` each differ from `optimized` in exactly one mechanism.
+`ablation`, `no-prefix-cache` and `no-drain` each differ from `optimized` in exactly one
+mechanism. The drain is on in `ablation` and `no-prefix-cache`, and off in the older
+variants and in `baseline`.
 
 ## Measuring and testing
 
@@ -464,9 +503,10 @@ Results on the Colab T4 (14 Dec, `results/judge-checks.json`):
   (`results/diag.json`); `judge_checks.py` measures the whole first `make_engine` call.
 - **Requests are never batched.** Batching would be faster, but it is not FP16-exact on
   this GPU. So decode costs grow linearly with the number of running streams.
-- **The schedule is fixed FIFO** with one prefill chunk per step. Simulations of
+- **Admission is fixed FIFO** with one prefill chunk per step. Simulations of
   shortest-prompt-first and of extra chunks per step gave small or mixed changes, and
-  extra chunks lengthen the worst gap.
+  extra chunks lengthen the worst gap. The drain (mechanism 3) only changes which running
+  request decodes twice in a step, and it helps only when requests are queued.
 - **Prefix reuse helps only when prompts share full 128-token chunks** or repeat
   exactly. Prompts that diverge inside the first chunk gain nothing. Reused caches stay
   in memory until the replay ends.
@@ -493,7 +533,11 @@ of `past_key_values`.
 - **AI-assisted coding.** The code in this repository (`submission.py`, `driver.py`,
   `diag.py`, `stress.py`, `live_check.py`, `summarize.py`, `judge_checks.py`, `tests/`) and this README were
   written with substantial help from an AI coding assistant (Anthropic's Claude), working
-  from Nandan's T4 results.
+  from Nandan's T4 results. On 15 December OpenAI's ChatGPT (Codex) proposed further
+  changes: the extra stress and diagnostic cases (`stress.py --adversarial --all-tails`,
+  `diag.py --coverage`), `profile_burst.py`, the slot-capacity, chunk-key and model-lifetime
+  fixes in `submission.py`, and a first version of the drain schedule. Claude reviewed
+  them and added the capped drain as mechanism 3.
 - **Reused code.**
   - `benchmark/`, `public-workloads.json` and `adapter-canary.json` are the organisers'
     participant-kit files, unchanged.

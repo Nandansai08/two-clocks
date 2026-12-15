@@ -65,7 +65,7 @@ def test_all_variants_exact_with_queueing():
     ctx = load_tiny()
     reqs = make_reqs(14)              # > 8 active, so the queue is exercised
     ref = oracle(ctx, reqs)
-    for variant in ("baseline", "optimized", "ablation", "no-prefix-cache", "decode-graphs", "hybrid", "padded"):
+    for variant in ("baseline", "optimized", "ablation", "no-prefix-cache", "no-drain", "decode-graphs", "hybrid", "padded"):
         for every in (None, 3):       # all at once, and staggered arrivals
             got = run_engine(ctx, variant, reqs, every)
             for r in reqs:
