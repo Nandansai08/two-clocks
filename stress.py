@@ -8,6 +8,8 @@ every request with the single-request oracle.
 
 Usage (Colab T4, after run_practice.sh has installed everything):
     python stress.py --traces 20 --variant optimized
+    python stress.py --traces 0 --adversarial --seed 26 --out results/edges.json
+    python stress.py --traces 0 --all-tails --seed 26 --out results/tails.json
 CPU logic check:
     python stress.py --tiny --traces 5
 """
@@ -18,7 +20,10 @@ import json
 import random
 from pathlib import Path
 
+import torch
+
 from driver import load_real, load_tiny, oracle, replay
+from submission import CHUNK
 
 
 def pool_from_inputs(path: Path) -> list[list[int]]:
@@ -61,6 +66,72 @@ def make_trace(rnd: random.Random, pool: list[list[int]], vocab: int, pressure: 
     return reqs
 
 
+@torch.inference_mode()
+def smallest_margins(ctx, rnd, pool, vocab):
+    """Rank short prompts using unbatched last-position HF logits, never topk ids."""
+    candidates = [p[:5] for p in pool if len(p) >= 5]
+    candidates += [[rnd.randrange(vocab) for _ in range(1 + i % 5)] for i in range(80)]
+    rows = {}
+    for p in candidates:
+        if tuple(p) in rows:
+            continue
+        ids = torch.tensor([p], device=ctx.device)
+        pos = torch.arange(len(p), device=ctx.device)[None]
+        row = ctx.target(input_ids=ids, position_ids=pos, use_cache=True,
+                         logits_to_keep=1).logits[0, -1]
+        top = row.float().topk(2).values
+        rows[tuple(p)] = float((top[0] - top[1]).item())
+    return sorted(rows.items(), key=lambda pair: pair[1])[:12]
+
+
+def edge_trace(ctx, kind, seed, pool, vocab):
+    rnd = random.Random(seed)
+    reqs, info = [], {}
+
+    def add(p, budget, steady=False):
+        reqs.append(dict(request_id=f"e{len(reqs)}", arrival_ms=0, prompt_ids=list(p),
+                         output_tokens=budget, steady=steady))
+
+    def ids(n):
+        return [rnd.randrange(vocab) for _ in range(n)]
+
+    if kind == "margin":
+        info["candidates"] = []
+        for p, gap in smallest_margins(ctx, rnd, pool, vocab):
+            add(p, 10)
+            info["candidates"].append(dict(ids=list(p), margin=gap))
+        print("minimum first-token margin", info["candidates"][0]["margin"], flush=True)
+    elif kind == "shared":
+        p = ids(768)
+        add(p, 1)
+        add(p, 64)  # fork from a one-token leader
+        for n in (128, 256, 384, 512, 640, 767, 129, 257):
+            add(p[:n], 3)
+        for i in (0, 126, 127, 128, 255, 256, 639, 640, 767):
+            q = p.copy()
+            q[i] = (q[i] + 1) % vocab
+            add(q, 2)
+        add(p, 2)
+    elif kind == "saturated":
+        for n in [1, 2, 3, 4, 5, 127, 128, 129]:
+            add(ids(n), 13)  # all eight decode slots live together
+        for n in [255, 256, 257, 383, 384, 385, 511, 512, 513, 639, 640, 641, 766, 767, 768]:
+            add(ids(n), 1)
+        add(ids(768), 64)
+    elif kind == "trigger":
+        for n in (1, 4, 5, 129):
+            add(ids(n), 12, steady=True)
+        for i in range(12):
+            add(reqs[i % 4]["prompt_ids"], (1, 8, 13)[i % 3])
+    elif kind.startswith("tails-"):
+        start = int(kind.split("-")[1])
+        for n in range(start, min(start + 16, CHUNK + 1)):
+            add(ids(CHUNK + n), 2)
+    else:
+        raise ValueError(kind)
+    return reqs, info
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--traces", type=int, default=20)
@@ -68,6 +139,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--inputs", type=Path, default=Path("public-inputs.json"))
     ap.add_argument("--tiny", action="store_true")
+    ap.add_argument("--adversarial", action="store_true", help="append four seeded adversarial traces")
+    ap.add_argument("--all-tails", action="store_true", help="exercise every final chunk after 128 tokens")
     ap.add_argument("--out", type=Path, default=Path("results/stress.json"))
     args = ap.parse_args()
 
@@ -80,9 +153,20 @@ def main():
 
     rnd = random.Random(args.seed)
     report, bad_traces = [], 0
-    for t in range(args.traces):
-        pressure = t % 2 == 1
-        reqs = make_trace(rnd, pool, vocab, pressure)
+    cases = ["pressure" if i % 2 else "burst" for i in range(args.traces)]
+    if args.adversarial:
+        cases.extend(["margin", "shared", "saturated", "trigger"])
+    if args.all_tails:
+        cases.extend(f"tails-{n}" for n in range(1, CHUNK + 1, 16))
+    if not cases:
+        ap.error("select at least one trace")
+    for t, kind in enumerate(cases):
+        pressure = kind in ("pressure", "trigger")
+        print(f"seed={args.seed} trace={t} kind={kind}", flush=True)
+        if kind in ("pressure", "burst"):
+            reqs, info = make_trace(rnd, pool, vocab, pressure), {}
+        else:
+            reqs, info = edge_trace(ctx, kind, args.seed, pool, vocab)
         ref = oracle(ctx, reqs)
         trial = replay(ctx, args.variant, reqs, pressure)
         wrong = []
@@ -93,15 +177,19 @@ def main():
                 wrong.append(dict(request_id=r["request_id"], prompt_len=len(r["prompt_ids"]),
                                   first_diff_position=first, got=got[first:first + 3], want=want[first:first + 3]))
         bad_traces += bool(wrong)
-        kind = "pressure" if pressure else "burst"
         print(f"trace {t:2d} {kind:8s} requests={len(reqs):2d} wrong={len(wrong)}", flush=True)
         for w in wrong:
             print("   ", w, flush=True)
-        report.append(dict(trace=t, kind=kind, requests=len(reqs), wrong=wrong))
+        if wrong:
+            info["repro_requests"] = reqs
+        report.append(dict(trace=t, kind=kind, seed=args.seed, requests=len(reqs),
+                           output_tokens=sum(len(v) for v in ref.values()), wrong=wrong, **info))
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(dict(variant=args.variant, seed=args.seed, traces=report), indent=1) + "\n")
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(dict(variant=args.variant, seed=args.seed, traces=report), indent=1) + "\n")
-    print(f"\n{args.traces - bad_traces}/{args.traces} traces fully exact. Wrote {args.out}")
+    print(f"\n{len(report) - bad_traces}/{len(report)} traces fully exact. Wrote {args.out}")
+    if bad_traces:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
