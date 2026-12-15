@@ -1,0 +1,210 @@
+{
+ "variant": "optimized",
+ "seed": 26,
+ "traces": [
+  {
+   "trace": 0,
+   "kind": "margin",
+   "seed": 26,
+   "requests": 12,
+   "output_tokens": 120,
+   "wrong": [],
+   "candidates": [
+    {
+     "ids": [
+      13932,
+      101750,
+      127026,
+      140770,
+      30420
+     ],
+     "margin": 0.0078125
+    },
+    {
+     "ids": [
+      4418,
+      1493,
+      8388,
+      504,
+      279
+     ],
+     "margin": 0.015625
+    },
+    {
+     "ids": [
+      43979,
+      60464,
+      15543
+     ],
+     "margin": 0.015625
+    },
+    {
+     "ids": [
+      2015,
+      121721
+     ],
+     "margin": 0.02734375
+    },
+    {
+     "ids": [
+      80646,
+      48768,
+      77751,
+      60917,
+      57622
+     ],
+     "margin": 0.03125
+    },
+    {
+     "ids": [
+      54971,
+      122676,
+      77761,
+      24816
+     ],
+     "margin": 0.0390625
+    },
+    {
+     "ids": [
+      96735,
+      122427
+     ],
+     "margin": 0.0390625
+    },
+    {
+     "ids": [
+      29239,
+      124913,
+      8720,
+      47981,
+      8931
+     ],
+     "margin": 0.046875
+    },
+    {
+     "ids": [
+      43311,
+      43011,
+      137274,
+      14502
+     ],
+     "margin": 0.046875
+    },
+    {
+     "ids": [
+      126812,
+      103759,
+      129820,
+      49829
+     ],
+     "margin": 0.0703125
+    },
+    {
+     "ids": [
+      37802,
+      33924
+     ],
+     "margin": 0.078125
+    },
+    {
+     "ids": [
+      109451,
+      66020,
+      68481,
+      26370,
+      128987
+     ],
+     "margin": 0.078125
+    }
+   ]
+  },
+  {
+   "trace": 1,
+   "kind": "shared",
+   "seed": 26,
+   "requests": 20,
+   "output_tokens": 109,
+   "wrong": []
+  },
+  {
+   "trace": 2,
+   "kind": "saturated",
+   "seed": 26,
+   "requests": 24,
+   "output_tokens": 183,
+   "wrong": []
+  },
+  {
+   "trace": 3,
+   "kind": "trigger",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 136,
+   "wrong": []
+  },
+  {
+   "trace": 4,
+   "kind": "tails-1",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  },
+  {
+   "trace": 5,
+   "kind": "tails-17",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  },
+  {
+   "trace": 6,
+   "kind": "tails-33",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  },
+  {
+   "trace": 7,
+   "kind": "tails-49",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  },
+  {
+   "trace": 8,
+   "kind": "tails-65",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  },
+  {
+   "trace": 9,
+   "kind": "tails-81",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  },
+  {
+   "trace": 10,
+   "kind": "tails-97",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  },
+  {
+   "trace": 11,
+   "kind": "tails-113",
+   "seed": 26,
+   "requests": 16,
+   "output_tokens": 32,
+   "wrong": []
+  }
+ ]
+}

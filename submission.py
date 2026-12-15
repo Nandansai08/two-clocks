@@ -4,8 +4,9 @@ The judge imports `make_engine(context, variant)` and drives the returned object
 with repeated calls to `engine.step(arrivals, emit)`.
 
 Scheduler (all variants): FIFO admission up to 8 active requests. Each step
-advances every decoding request by one token, then runs one 128-token prefill
-chunk for the oldest request still in prefill. 128 is the oracle's chunk size;
+advances every decoding request by one token (with mechanism 3, sometimes one
+more for a single request), then runs one 128-token prefill chunk for the
+oldest request still in prefill. 128 is the oracle's chunk size;
 other sizes change fp16 rounding (measured in diag.py), so we never change it.
 
 Mechanism: CUDA-GRAPH EXACT EXECUTION (variant "optimized"). On a T4, a forward
@@ -36,6 +37,11 @@ identical prompt copies the earlier request's committed tokens and, if it needs
 more, continues from a copy of that request's KV state. See _reuse_chunks and
 _follow. All of this state is per engine, so every replay starts empty.
 
+Mechanism 3: DRAIN ONE. While requests are queued, a step that runs no prefill
+chunk and has a free decode slot gives one extra token to the decoding request
+closest to its budget, so a slot frees sooner. Admission stays FIFO. The extra
+decode is the ordinary per-request decode, so it stays exact. See _drain_one.
+
 Batching requests into one padded forward is faster still but NOT fp16-exact
 (stress.py found flipped tokens), and diag.py showed that even batched GEMMs and
 batched RMSNorm change rounding on the T4. That is why requests are not batched.
@@ -45,6 +51,7 @@ Variants (see VARIANTS):
   * "ablation"        -- mechanism 1 off: one model forward per decoding request
                          and per prefill chunk, prefix reuse still on.
   * "no-prefix-cache" -- mechanism 2 off: graphs on, no reuse.
+  * "no-drain"        -- mechanism 3 off: graphs and reuse on, plain FIFO steps.
   * "decode-graphs"   -- earlier version: graph decode, model prefill, no reuse.
   * "hybrid"        -- experiment: per-row attention + batched-GEMM MLP (exact, ~1.25x).
   * "padded"        -- experiment only: one left-padded forward for all decoders.
@@ -64,6 +71,7 @@ import inspect
 import os
 import time
 from typing import Callable, Literal
+from weakref import WeakKeyDictionary
 
 import torch
 from transformers.cache_utils import DynamicCache
@@ -79,14 +87,18 @@ CHUNK = 128   # prefill chunk size; equal to the oracle's, never changed
 #            "graph"  = the same chunk replayed from CUDA graphs, see _graph_prefill
 #   prefix reuse: True = reuse full 128-token chunks and repeated prompts seen
 #            earlier in this replay, see _reuse_chunks and _follow
+#   drain:   True = while requests wait for a slot, a step that runs no prefill
+#            chunk and has a free decode slot gives one extra token to the
+#            decoding request closest to its budget, see _drain_one
 VARIANTS = {
-    "optimized": ("graph", "graph", True),
-    "ablation": ("single", "model", True),          # mechanism 1 (CUDA graphs) off
-    "no-prefix-cache": ("graph", "graph", False),   # mechanism 2 (prefix reuse) off
-    "decode-graphs": ("graph", "model", False),
-    "hybrid": ("exact", "model", False),
-    "padded": ("padded", "model", False),
-    "baseline": ("single", "model", False),
+    "optimized": ("graph", "graph", True, True),
+    "ablation": ("single", "model", True, True),            # mechanism 1 (CUDA graphs) off
+    "no-prefix-cache": ("graph", "graph", False, True),     # mechanism 2 (prefix reuse) off
+    "no-drain": ("graph", "graph", True, False),            # mechanism 3 (drain) off
+    "decode-graphs": ("graph", "model", False, False),
+    "hybrid": ("exact", "model", False, False),
+    "padded": ("padded", "model", False, False),
+    "baseline": ("single", "model", False, False),
 }
 
 
@@ -126,11 +138,13 @@ class InferenceEngine:
         self.model = context.target
         self.device = context.device
         self.eos_id = context.eos_id
-        self.max_active = int(getattr(context, "max_active", 8))
+        self.max_active = min(8, int(getattr(context, "max_active", 8)))
+        if self.max_active < 1:
+            raise ValueError("max_active must be positive")
         if variant not in VARIANTS:
             raise ValueError(f"unknown variant {variant!r}; expected one of {sorted(VARIANTS)}")
         self.variant = variant
-        self.decode_mode, self.prefill_mode, self.prefix_cache = VARIANTS[variant]
+        self.decode_mode, self.prefill_mode, self.prefix_cache, self.drain = VARIANTS[variant]
 
         cfg = self.model.config
         self.n_layers = cfg.num_hidden_layers
@@ -192,6 +206,8 @@ class InferenceEngine:
             else:
                 for r in decoders:
                     self._single_decode(r, emit)
+        # --- 1a. one extra token for the request closest to finishing -------
+        extra = self._drain_one(decoders, emit) if self.drain else None
         # --- 1b. requests repeating an earlier prompt copy its tokens -------
         followed = {}
         for r in self.active:
@@ -227,7 +243,7 @@ class InferenceEngine:
         if tracing:
             self.trace.append(dict(
                 t_ms=round(t_start, 3), decoded=[r.rid for r in decoders],
-                decode_ms=round(t_decoded - t_start, 3), followed=followed, prefill=chunk_info,
+                decode_ms=round(t_decoded - t_start, 3), extra=extra, followed=followed, prefill=chunk_info,
                 prefill_ms=round(t_end - t_decoded, 3), reuse=self._events,
                 active=len(self.active), queued=len(self.queue)))
         self._events = []
@@ -238,6 +254,32 @@ class InferenceEngine:
             self.active.append(r)
             if self.prefix_cache:
                 self._on_admit(r, emit)
+
+    # ---------------------------------------------------------------- drain
+    # Mechanism 3. Under a burst, requests that wait for a slot spend almost all
+    # of their TTFT in the queue, and a slot frees only when an active request
+    # has committed its whole budget. So while the queue is not empty, the
+    # decoding request with the fewest tokens left gets one extra decode in this
+    # step, and its slot frees sooner. The extra decode is the same per-request
+    # decode (same kernels, same shapes), so the output stays exact, and the
+    # rules allow up to 8 commits per request per step.
+    # It runs only in a step with no prefill chunk and fewer than max_active
+    # decoders. Such a step does at most max_active decodes, which a step without
+    # the drain can also do, so the drain never makes the longest step longer.
+    def _drain_one(self, decoders: list[_Req], emit) -> str | None:
+        if not self.queue or len(decoders) >= self.max_active:
+            return None
+        if any(r.in_prefill for r in self.active):
+            return None
+        live = [r for r in decoders if r.decoding]
+        if not live:
+            return None
+        r = min(live, key=lambda x: x.output_tokens - x.produced)   # ties: admitted first
+        if self.decode_mode == "graph":
+            self._graph_decode([r], emit)
+        else:
+            self._single_decode(r, emit)
+        return r.rid
 
     # --------------------------------------------------------- prefix reuse
     # Mechanism 2. The oracle prefills every prompt alone in 128-token chunks, so
@@ -265,7 +307,9 @@ class InferenceEngine:
             keys, h, p = [], None, r.prompt_ids
             for c in range(len(p) // CHUNK):
                 h = hash((h, tuple(p[c * CHUNK:(c + 1) * CHUNK])))
-                keys.append(h)
+                # Equal prompt slices alone cannot rule out a hit on this
+                # request's own earlier, shorter KV state after a collision.
+                keys.append((c, h))
             r.chunk_keys = keys
         return r.chunk_keys
 
@@ -525,9 +569,11 @@ class InferenceEngine:
 # engine, like compiled code.
 #   decode:  max_active slots with n = 1; a step with N decoders uses slots 0..N-1.
 #   prefill: one slot for every chunk length n = 1..128 (one prefill per step).
-_SLOTS: dict[int, list["_Slot"]] = {}
-_PREFILL: dict[int, dict[int, "_Slot"] | None] = {}
-_MASKS: dict[tuple, list] = {}
+# Graphs refer to a specific model's weights. An integer id can be recycled
+# after that wrapper dies, even while its submodules are held by the slots.
+_SLOTS = WeakKeyDictionary()
+_PREFILL = WeakKeyDictionary()
+_MASKS = WeakKeyDictionary()
 
 
 def _copy_cache(src: DynamicCache, n_layers: int, end: int | None = None) -> DynamicCache:
@@ -556,8 +602,9 @@ def _layer_masks(engine, s: "_Slot", cache: DynamicCache, start: int) -> list:
     """The attention mask of every layer for a chunk of s.n tokens after `start`
     cached tokens, built exactly as Qwen2Model.forward builds it. It depends only
     on (n, start), so it is computed once and reused."""
-    key = (id(engine.model), s.n, start)
-    if key not in _MASKS:
+    masks = _MASKS.setdefault(engine.model, {})
+    key = (s.n, start)
+    if key not in masks:
         from transformers import masking_utils
         base = engine.model.model
         # Positional arguments: (config, inputs_embeds, attention_mask, cache, position_ids),
@@ -567,8 +614,8 @@ def _layer_masks(engine, s: "_Slot", cache: DynamicCache, start: int) -> list:
         if getattr(base, "has_sliding_layers", False):
             mapping["sliding_attention"] = masking_utils.create_sliding_window_causal_mask(*args)
         types = getattr(base.config, "layer_types", None) or ["full_attention"] * engine.n_layers
-        _MASKS[key] = [mapping[types[li]] for li in range(engine.n_layers)]
-    return _MASKS[key]
+        masks[key] = [mapping[types[li]] for li in range(engine.n_layers)]
+    return masks[key]
 
 
 class _Slot:
@@ -681,12 +728,12 @@ class _Slot:
 
 def _graph_slots(engine) -> list[_Slot]:
     """Decode slots (n = 1). Each slot has its own memory pool."""
-    key = id(engine.model)
-    if key not in _SLOTS:
+    key = engine.model
+    if len(_SLOTS.get(key, ())) < engine.max_active:
         on_cuda = str(engine.device).startswith("cuda")
         t = time.perf_counter()
-        slots = []
-        for _ in range(engine.max_active):
+        slots = list(_SLOTS.get(key, ()))
+        for _ in range(len(slots), engine.max_active):
             s = _Slot(engine, 1, pool=torch.cuda.graph_pool_handle() if on_cuda else None)
             if on_cuda:
                 try:
@@ -709,7 +756,7 @@ def _prefill_slots(engine) -> dict[int, _Slot] | None:
     """Prefill slots for chunk lengths 1..CHUNK, sharing one memory pool (only one
     prefill chunk runs at a time and every output is copied to a static buffer).
     Returns None if capture failed, so the engine uses the model's forward."""
-    key = id(engine.model)
+    key = engine.model
     if key not in _PREFILL:
         on_cuda = str(engine.device).startswith("cuda")
         pool = torch.cuda.graph_pool_handle() if on_cuda else None
