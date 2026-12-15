@@ -9,7 +9,7 @@ from driver import load_tiny, oracle
 def test_graphs_and_masks_belong_to_live_model():
     req = dict(request_id="r", arrival_ms=0, prompt_ids=[7] * 129, output_tokens=2)
     # Force the same module-local integer id without relying on allocator luck.
-    with patch.object(submission, "id", return_value=42, create=True):
+    with patch.object(submission, "id", new=lambda _: 42, create=True):
         for seed in (2, 3):
             ctx = load_tiny(seed)
             engine = submission.make_engine(ctx, "optimized")
