@@ -84,6 +84,8 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"\n{'ALL EXACT' if all_exact else 'MISMATCH FOUND'}. Wrote {args.out}")
+    if not all_exact:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

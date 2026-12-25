@@ -146,21 +146,40 @@ class InferenceEngine:
         self.variant = variant
         self.decode_mode, self.prefill_mode, self.prefix_cache, self.drain = VARIANTS[variant]
 
-        cfg = self.model.config
-        self.n_layers = cfg.num_hidden_layers
-        self.kv_heads = getattr(cfg, "num_key_value_heads", cfg.num_attention_heads)
-        self.head_dim = getattr(cfg, "head_dim", cfg.hidden_size // cfg.num_attention_heads)
+        # Read with defaults, so a stand-in model (e.g. an adapter check that only
+        # implements forward) still gets an engine; only the graph paths need these.
+        cfg = getattr(self.model, "config", None)
+        heads = getattr(cfg, "num_attention_heads", 1) or 1
+        self.n_layers = getattr(cfg, "num_hidden_layers", 0)
+        self.kv_heads = getattr(cfg, "num_key_value_heads", heads)
+        self.head_dim = getattr(cfg, "head_dim", None) or getattr(cfg, "hidden_size", 0) // heads
 
         # Newer transformers renamed `past_key_values` to `cache`; support both
         # so the same file runs on the judge's pinned 5.15.1 and on newer builds.
-        params = inspect.signature(self.model.forward).parameters
+        try:
+            params = inspect.signature(getattr(self.model, "forward", self.model)).parameters
+        except (TypeError, ValueError):
+            params = {}
         self._cache_kw = "cache" if "cache" in params else "past_key_values"
+
+        # The graph paths re-run Qwen2ForCausalLM.forward's own code segment by
+        # segment. They are used only when the target really runs that code: a
+        # model that is not a Qwen2ForCausalLM, or a subclass with its own
+        # forward(), goes through its forward() (same scheduler, no graphs).
+        uses_segments = self.decode_mode == "graph" or self.prefill_mode == "graph"
+        if uses_segments and not _segments_supported(self.model):
+            print(f"[two-clocks] {type(self.model).__name__} does not run Qwen2ForCausalLM.forward; "
+                  "using the model's own forward", flush=True)
+            if self.decode_mode == "graph":
+                self.decode_mode = "single"
+            if self.prefill_mode == "graph":
+                self.prefill_mode = "model"
 
         # Graphs are built once per process (like compiled code), before any
         # timing: the judge's warmup call to make_engine pays for them.
         with torch.inference_mode():
-            if self.decode_mode == "graph":
-                _graph_slots(self)
+            if self.decode_mode == "graph" and _graph_slots(self) is None:
+                self.decode_mode = "single"   # slots could not be built: same maths via the model
             if self.prefill_mode == "graph" and _prefill_slots(self) is None:
                 self.prefill_mode = "model"   # capture failed: same maths via the model
 
@@ -171,7 +190,8 @@ class InferenceEngine:
         self.chunk_index: dict = {}       # chunk hash chain key -> request that computed that chunk
         self.prompt_index: dict = {}      # full prompt -> request whose output stream can be shared
         self._events: list = []           # reuse events for the per-step trace
-        self.trace: list[dict] | None = [] if os.environ.get("TWO_CLOCKS_TRACE") else None
+        trace_env = os.environ.get("TWO_CLOCKS_TRACE", "").strip().lower()
+        self.trace: list[dict] | None = [] if trace_env in ("1", "true", "yes", "on") else None
         self._t0 = time.perf_counter()
 
     def enable_trace(self) -> None:
@@ -182,7 +202,9 @@ class InferenceEngine:
     @torch.inference_mode()
     def step(self, arrivals: list[dict], emit: Callable[[str, int], None]) -> None:
         for a in arrivals:
-            self.queue.append(_Req(a["request_id"], list(a["prompt_ids"]), int(a["output_tokens"])))
+            r = _Req(a["request_id"], list(a["prompt_ids"]), int(a["output_tokens"]))
+            if r.output_tokens > 0:           # a request owed no tokens is already complete
+                self.queue.append(r)
 
         # Admit in arrival order up to the active cap.
         self._admit(emit)
@@ -726,29 +748,45 @@ class _Slot:
             self._segment(key)
 
 
-def _graph_slots(engine) -> list[_Slot]:
-    """Decode slots (n = 1). Each slot has its own memory pool."""
+def _segments_supported(model) -> bool:
+    """True if `model` runs Qwen2ForCausalLM.forward unchanged, the code _Slot copies."""
+    try:
+        from transformers import Qwen2ForCausalLM
+    except Exception:
+        return False
+    return isinstance(model, Qwen2ForCausalLM) and type(model).forward is Qwen2ForCausalLM.forward
+
+
+def _graph_slots(engine) -> list[_Slot] | None:
+    """Decode slots (n = 1). Each slot has its own memory pool. Returns None if
+    the slots could not be built, so the engine uses the model's forward."""
     key = engine.model
     if len(_SLOTS.get(key, ())) < engine.max_active:
         on_cuda = str(engine.device).startswith("cuda")
         t = time.perf_counter()
         slots = list(_SLOTS.get(key, ()))
-        for _ in range(len(slots), engine.max_active):
-            s = _Slot(engine, 1, pool=torch.cuda.graph_pool_handle() if on_cuda else None)
-            if on_cuda:
-                try:
-                    s.capture_all()
-                except Exception as e:  # never crash the judge: same exact maths, just eager
-                    print(f"[two-clocks] decode graph capture failed ({e!r}); using eager segments")
-                    s.graphs.clear()
-                    s.use_graphs = on_cuda = False
-                    torch.cuda.synchronize()
-            slots.append(s)
+        try:
+            for _ in range(len(slots), engine.max_active):
+                s = _Slot(engine, 1, pool=torch.cuda.graph_pool_handle() if on_cuda else None)
+                if on_cuda:
+                    try:
+                        s.capture_all()
+                    except Exception as e:  # never crash the judge: same exact maths, just eager
+                        print(f"[two-clocks] decode graph capture failed ({e!r}); using eager segments")
+                        s.graphs.clear()
+                        s.use_graphs = on_cuda = False
+                        torch.cuda.synchronize()
+                slots.append(s)
+        except Exception as e:  # never crash the judge: fall back to the model's forward
+            print(f"[two-clocks] decode slots could not be built ({e!r}); using the model's forward")
+            if str(engine.device).startswith("cuda"):
+                torch.cuda.synchronize()
+            return None
         if str(engine.device).startswith("cuda"):
             torch.cuda.synchronize()
         _SLOTS[key] = slots
         print(f"[two-clocks] decode slots ready in {time.perf_counter() - t:.1f} s "
-              f"(graphs: {slots[0].use_graphs})", flush=True)
+              f"(graphs: {sum(s.use_graphs for s in slots)}/{len(slots)} slots)", flush=True)
     return _SLOTS[key]
 
 

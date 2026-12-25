@@ -107,7 +107,7 @@ The driver follows the kit's practice protocol:
 | `live_check.py` | Rehearsal of the live technical check (mini-trace, exactness, timestamp table, scheduler steps) |
 | `stress.py` | Exactness over random traces inside the official envelope (T4) |
 | `diag.py` | Bit-identity and speed of each building block on the T4 (batched ops, chunk sizes, graph decode, graph prefill) |
-| `tests/` | CPU logic tests on a tiny random Qwen2 (no downloads) |
+| `tests/` | CPU logic tests on a tiny random Qwen2 and stand-in models (no downloads) |
 | `profile_burst.py` | T4 profile of the slowest Burst request: queue wait, phases, kernel launch overlap |
 | `run_practice.sh` | The one-command reproduction |
 | `summarize.py` | Recomputes every report metric from a raw results file (no GPU needed) |
@@ -213,7 +213,13 @@ request state between uses, the way compiled code holds none.
 
 If graph capture fails for any reason, the engine prints a message. Decode then runs the
 same segments eagerly, and prefill uses the model's forward. Both are still exact, only
-slower.
+slower. If the slots cannot be built at all, decode uses the model's forward too.
+
+The segments copy the code of `Qwen2ForCausalLM.forward`. So they are used only when the
+target is a `Qwen2ForCausalLM` that runs that forward unchanged. Any other model (for
+example a stand-in for the kit's `adapter-canary.json`, or a subclass with its own
+`forward()`) goes through its own forward on every variant, with the same scheduler.
+`tests/test_adapter.py` runs the adapter canary that way and expects `[5, 2, 0, 7]`.
 
 ### Why this helps both clocks
 
@@ -309,7 +315,7 @@ variants and in `baseline`.
 ## Measuring and testing
 
 ```bash
-python tests/test_engine.py                      # CPU, tiny random model, a few seconds
+python -m pytest -q tests                        # CPU, tiny random model, about 10 s
 python driver.py --tiny --trials 1               # CPU replay of both workloads; writes results/tiny-practice.json
 python stress.py --traces 20                     # T4: 20 random in-envelope traces, exactness only
 python diag.py                                   # T4: bit-identity + speed of every building block
@@ -319,6 +325,13 @@ python driver.py --variants no-prefix-cache,decode-graphs --out results/extra-va
 
 **Rule:** after any change to the engine, run `stress.py` on the T4. Every trace must be
 fully exact.
+
+The tools fail loudly. `driver.py`, `stress.py` and `live_check.py` exit with status 1 if
+any token differs from the oracle, so `run_practice.sh` stops too. `replay()` also raises
+if a request commits more than 8 tokens in one step, or commits before it is released.
+On the T4, `stress.py` fails if a graph variant is running without its CUDA graphs
+(`--allow-fallback` turns that into a warning), and it refuses to run without
+`public-inputs.json` unless `--allow-random-prompts` is given.
 
 ### What the CPU tests cover
 
@@ -334,15 +347,19 @@ All variants are checked against the oracle with:
   continue from the leader's state), chunk-aligned prefixes, near matches and
   non-aligned shared prefixes. The KV cache after reuse is compared bit for bit with the
   same request run alone;
-- the per-step counters adding up (every prompt token prefilled once, one first token per request).
+- the per-step counters adding up (every prompt token prefilled once, one first token per request);
+- the kit's adapter canary (`adapter-canary.json`) on every judged variant, with stand-in
+  models that are not a plain `Qwen2ForCausalLM`, and a fallback when the slots cannot be built;
+- requests with a budget of 0 tokens, and `TWO_CLOCKS_TRACE=0` leaving tracing off;
+- the driver's rule checks (at most 8 commits per request per step, no commit before release).
 
 The CPU model is FP32, so these tests check logic. FP16 rounding is checked on the T4 by
 `diag.py` and `stress.py`.
 
 ### Per-step counters
 
-With `TWO_CLOCKS_TRACE=1`, or `engine.enable_trace()`, the engine records one entry per
-step:
+With `TWO_CLOCKS_TRACE=1` (or `true`, `yes`, `on`), or `engine.enable_trace()`, the engine
+records one entry per step:
 
 ```json
 {"t_ms": 812.4, "decoded": ["b0", "b1", "b2"], "decode_ms": 61.2, "followed": {"b8": 8},
@@ -363,7 +380,7 @@ eagerly (on CPU), and `model` for the model's own forward. Tracing synchronises 
 after each phase, so timed runs leave it off. `driver.py` adds one traced replay per
 variant to `results/trace.json`, together with a summary for each one:
 
-- milliseconds per decoded request;
+- milliseconds per decoded request (counting the drain's extra token);
 - milliseconds per full prefill chunk;
 - the longest step;
 - the number of chunks that were graphed;
@@ -421,23 +438,26 @@ Per-step counters from the traced replays (`results/trace.json`):
 | Workload | Variant | Decode ms per request-token | ms per full 128-token prefill chunk | Prefill chunks run | Prompt tokens reused | Tokens copied by followers | Longest step (ms) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Burst | baseline | 37.4 | 38.4 | 30 | 0 | 0 | 410 |
-| Burst | optimized | 20.9 | 31.6 | 22 | 384 | 48 | 178 |
-| Burst | ablation | 39.6 | 37.7 | 22 | 384 | 48 | 400 |
+| Burst | optimized | 20.4 | 31.6 | 22 | 384 | 48 | 178 |
+| Burst | ablation | 38.7 | 37.7 | 22 | 384 | 48 | 400 |
 | Pressure | baseline | 37.6 | 37.1 | 52 | 0 | 0 | 387 |
 | Pressure | optimized | 20.9 | 31.8 | 48 | 512 | 0 | 182 |
 | Pressure | ablation | 37.9 | 36.3 | 48 | 512 | 0 | 392 |
 
-`diag.py` on the T4 (`results/diag.json`; the prefill rows are from the 14 Dec run's
-console output, because `diag.json` stores only their bit-identity):
+Burst's decode time includes the 5 extra tokens of the drain. Pressure ran no drain step.
+
+`diag.py` on the T4 (`results/diag.json`, 15 Dec run):
 
 | Measurement | Model forward | CUDA graphs |
 | --- | ---: | ---: |
 | Decode step, 8 requests | 280 ms | 147 ms |
-| Prefill chunk, 128 tokens from position 0 | 54 ms | 32 ms |
-| Prefill chunk, 5 tokens from position 0 | 38 ms | 20 ms |
+| Prefill chunk, 128 tokens from position 0 | 39.6 ms | 33.7 ms |
+| Prefill chunk, 128 tokens from position 640 | 34.9 ms | 33.9 ms |
+| Prefill chunk, 64 tokens from position 256 | 33.7 ms | 27.3 ms |
+| Prefill chunk, 5 tokens from position 0 | 40.1 ms | 20.3 ms |
 
 One left-padded batched decode forward for 8 requests takes 58 ms, but it is not FP16-exact.
-Building every prefill graph took 19 s, inside warmup and outside the timed replays.
+Building every prefill graph took 18.7 s, inside warmup and outside the timed replays.
 
 ## What we tried that did not work
 
@@ -521,7 +541,7 @@ Results on the Colab T4 (14 Dec, `results/judge-checks.json`):
 ## Known limits
 
 - **Prefill graphs take time to build.** The engine records 128 chunk lengths × 29
-  segments once per process, during warmup. This took 18 s on the T4
+  segments once per process, during warmup. This took 18.7 s on the T4
   (`results/diag.json`); `judge_checks.py` measures the whole first `make_engine` call.
 - **Requests are never batched.** Batching would be faster, but it is not FP16-exact on
   this GPU. So decode costs grow linearly with the number of running streams.
@@ -559,7 +579,11 @@ of `past_key_values`.
   changes: the extra stress and diagnostic cases (`stress.py --adversarial --all-tails`,
   `diag.py --coverage`), `profile_burst.py`, the slot-capacity, chunk-key and model-lifetime
   fixes in `submission.py`, and a first version of the drain schedule. Claude reviewed
-  them and added the capped drain as mechanism 3.
+  them and added the capped drain as mechanism 3. On 25 December Claude checked
+  AI-written audit reports of this code against the repository and fixed the findings
+  it confirmed: the fallback for models other than `Qwen2ForCausalLM`, `TWO_CLOCKS_TRACE`
+  parsing and 0-token budgets in `submission.py`, and stricter checks in `driver.py`,
+  `stress.py`, `live_check.py` and `summarize.py` (`tests/test_adapter.py`, `tests/test_driver.py`).
 - **Reused code.**
   - `benchmark/`, `public-workloads.json` and `adapter-canary.json` are the organisers'
     participant-kit files, unchanged.
