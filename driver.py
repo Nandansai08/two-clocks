@@ -91,6 +91,8 @@ def replay(ctx, variant: str, requests: list[dict], pressure: bool, trace: bool 
         held = []
     trigger = {"t": None}
     steady_ids = {r["request_id"] for r in requests if r.get("steady")}
+    released: set[str] = set()
+    step_commits: dict[str, int] = {}   # commits per request in the current step
 
     if ctx.device == "cuda":
         torch.cuda.reset_peak_memory_stats()
@@ -105,6 +107,11 @@ def replay(ctx, variant: str, requests: list[dict], pressure: bool, trace: bool 
     def emit(rid: str, tok: int) -> None:
         if not isinstance(tok, int) or isinstance(tok, bool):
             raise TypeError(f"emit token must be a Python int, got {type(tok)}")
+        if rid not in released:
+            raise RuntimeError(f"{rid} committed a token before it was released")
+        step_commits[rid] = step_commits.get(rid, 0) + 1
+        if step_commits[rid] > 8:
+            raise RuntimeError(f"{rid} committed more than 8 tokens in one step")
         t = now_ms()
         tokens[rid].append(tok)
         commits[rid].append(t)
@@ -117,7 +124,6 @@ def replay(ctx, variant: str, requests: list[dict], pressure: bool, trace: bool 
             pending.extend(held)
             held.clear()
 
-    released: set[str] = set()
     order = {r["request_id"]: i for i, r in enumerate(requests)}
     while True:
         done = all(len(tokens[rid]) == budget[rid] for rid in budget)
@@ -138,6 +144,7 @@ def replay(ctx, variant: str, requests: list[dict], pressure: bool, trace: bool 
                 time.sleep(wait / 1000.0)
             continue
         # Delayed Pressure requests carry their absolute release time (trigger + offset).
+        step_commits.clear()
         engine.step([dict(strip(r), arrival_ms=sched[r["request_id"]]) for r in due], emit)
         if now_ms() > 90_000:
             raise TimeoutError("replay exceeded the 90 s deadline")
@@ -155,10 +162,13 @@ def trace_summary(steps: list[dict]) -> dict:
     dec = [s for s in steps if s["decoded"]]
     pre = [s for s in steps if s["prefill"]]
     full = [s for s in pre if s["prefill"]["tokens"] == 128]
+    # decode_ms also covers the drain's extra decode (s["extra"]), so count that token too.
+    decode_tokens = sum(len(s["decoded"]) + bool(s.get("extra")) for s in dec)
     return dict(
         steps=len(steps),
-        decode_tokens=sum(len(s["decoded"]) for s in dec),
-        decode_ms_per_request=sum(s["decode_ms"] for s in dec) / max(1, sum(len(s["decoded"]) for s in dec)),
+        decode_tokens=decode_tokens,
+        extra_decode_tokens=sum(bool(s.get("extra")) for s in dec),
+        decode_ms_per_request=sum(s["decode_ms"] for s in dec) / max(1, decode_tokens),
         prefill_chunks=len(pre),
         prefill_chunks_graphed=sum(s["prefill"]["path"] == "graph" for s in pre),
         prefill_ms_per_full_chunk=sum(s["prefill_ms"] for s in full) / max(1, len(full)),
@@ -328,10 +338,16 @@ def main():
     if do_trace:
         trace_out.write_text(json.dumps(traces, indent=1) + "\n")
         print(f"wrote {trace_out}")
+    inexact = []
     for name, per in summary["workloads"].items():
         for variant, s in per.items():
             print(name, variant, {k: round(v, 3) for k, v in s["median"].items()},
                   "min exact", s["min_exact_fraction"])
+            if s["min_exact_fraction"] < 1.0:
+                inexact.append(f"{name}/{variant}")
+    if inexact:
+        print("NOT EXACT:", ", ".join(inexact))
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

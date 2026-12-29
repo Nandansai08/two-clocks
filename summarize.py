@@ -48,7 +48,8 @@ def trial_metrics(trial, reference, steady):
         peak_allocated_mib=trial["peak_allocated_mib"],
     )
     if steady:
-        m["p95_worst_gap_ms"] = p95([max(b - a for a, b in zip(commits[r], commits[r][1:])) for r in steady])
+        m["p95_worst_gap_ms"] = p95([max((b - a for a, b in zip(commits[r], commits[r][1:])), default=0.0)
+                                     for r in steady])
     return m
 
 
@@ -56,9 +57,14 @@ def summarize(raw, workloads_file):
     fixture = json.loads(Path(workloads_file).read_text())
     out = dict(environment=raw["environment"], workloads={}, projected_practice_points={})
     for name, per in raw["workloads"].items():
-        steady = [r["request_id"] for r in fixture.get(name, []) if r.get("steady")]
-        reference = per["baseline"]["trials"][0]["token_ids"]
+        # Variants run on their own (e.g. results/drain-ab.json) have no baseline:
+        # then agreement is measured against the first variant in the file.
+        ref_variant = "baseline" if "baseline" in per else next(iter(per))
+        reference = per[ref_variant]["trials"][0]["token_ids"]
+        steady = [r["request_id"] for r in fixture.get(name, [])
+                  if r.get("steady") and r["request_id"] in reference]
         out["workloads"][name] = {}
+        out.setdefault("agreement_reference", {})[name] = ref_variant
         for variant, v in per.items():
             ms = [trial_metrics(t, reference, steady) for t in v["trials"]]
             out["workloads"][name][variant] = dict(
@@ -66,12 +72,14 @@ def summarize(raw, workloads_file):
                 min_agree_with_baseline=min(m["agree_with_baseline"] for m in ms),
                 trials=ms)
         key = "p95_worst_gap_ms" if steady else "p95_ttft_ms"
-        if "optimized" in per:
+        if "optimized" in per and "baseline" in per:
             b = out["workloads"][name]["baseline"]["median"][key]
             t = out["workloads"][name]["optimized"]["median"][key]
+            # One wrong token in a trace zeroes its latency points.
+            exact = out["workloads"][name]["optimized"]["min_agree_with_baseline"] == 1.0
             out["projected_practice_points"][name] = dict(
-                metric=key, baseline_ms=b, optimized_ms=t, speedup=b / t,
-                points=20 * min(1.0, b / (2 * max(0.001, t))))
+                metric=key, baseline_ms=b, optimized_ms=t, speedup=b / max(0.001, t), exact=exact,
+                points=20 * min(1.0, b / (2 * max(0.001, t))) if exact else 0.0)
     return out
 
 
@@ -83,6 +91,9 @@ def main():
     args = ap.parse_args()
     s = summarize(json.loads(args.raw.read_text()), args.workloads)
     print("environment:", s["environment"])
+    for name, ref in s["agreement_reference"].items():
+        if ref != "baseline":
+            print(f"{name}: no baseline variant in this file; agreement is measured against {ref!r}")
     for name, per in s["workloads"].items():
         print(f"\n{name}")
         cols = list(next(iter(per.values()))["median"])

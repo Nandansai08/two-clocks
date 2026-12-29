@@ -22,8 +22,9 @@ from pathlib import Path
 
 import torch
 
+import submission
 from driver import load_real, load_tiny, oracle, replay
-from submission import CHUNK
+from submission import CHUNK, VARIANTS
 
 
 def pool_from_inputs(path: Path) -> list[list[int]]:
@@ -126,10 +127,35 @@ def edge_trace(ctx, kind, seed, pool, vocab):
     elif kind.startswith("tails-"):
         start = int(kind.split("-")[1])
         for n in range(start, min(start + 16, CHUNK + 1)):
-            add(ids(CHUNK + n), 2)
+            add(ids(CHUNK + n), 16)   # 16 decode steps after every tail chunk, not just one
     else:
         raise ValueError(kind)
     return reqs, info
+
+
+def check_graphs(ctx, variant: str, allow_fallback: bool) -> None:
+    """On CUDA, a graph variant that silently fell back to eager code would still
+    be exact, so the token check alone cannot see it. Fail loudly instead."""
+    if not str(ctx.device).startswith("cuda"):
+        return
+    decode, prefill = VARIANTS[variant][:2]
+    problems = []
+    if decode == "graph":
+        slots = submission._SLOTS.get(ctx.target, [])
+        if not slots or not all(s.use_graphs for s in slots):
+            problems.append(f"decode graphs: {sum(s.use_graphs for s in slots)}/{len(slots)} slots")
+    if prefill == "graph":
+        slots = submission._PREFILL.get(ctx.target)
+        if not slots or not all(s.use_graphs for s in slots.values()):
+            problems.append("prefill graphs: " + ("none" if not slots else
+                            f"{sum(s.use_graphs for s in slots.values())}/{len(slots)} lengths"))
+    if problems:
+        msg = f"{variant} is not running on CUDA graphs ({'; '.join(problems)})"
+        if not allow_fallback:
+            raise SystemExit(msg)
+        print("WARNING:", msg, flush=True)
+    else:
+        print(f"{variant}: CUDA graphs in use for every slot", flush=True)
 
 
 def main():
@@ -142,11 +168,18 @@ def main():
     ap.add_argument("--adversarial", action="store_true", help="append four seeded adversarial traces")
     ap.add_argument("--all-tails", action="store_true", help="exercise every final chunk after 128 tokens")
     ap.add_argument("--out", type=Path, default=Path("results/stress.json"))
+    ap.add_argument("--allow-random-prompts", action="store_true",
+                    help="run without --inputs (random token ids only, no real text, repeats or shared prefixes)")
+    ap.add_argument("--allow-fallback", action="store_true",
+                    help="do not fail when a graph variant runs without its CUDA graphs")
     args = ap.parse_args()
 
     if args.tiny:
         ctx, vocab, pool = load_tiny(), 512, []
     else:
+        if not args.inputs.exists() and not args.allow_random_prompts:
+            ap.error(f"{args.inputs} not found: run benchmark/prepare_inputs.py first "
+                     "(or pass --allow-random-prompts)")
         ctx = load_real()
         vocab = int(ctx.target.config.vocab_size) - 1000   # stay inside real token ids
         pool = pool_from_inputs(args.inputs) if args.inputs.exists() else []
@@ -169,6 +202,8 @@ def main():
             reqs, info = edge_trace(ctx, kind, args.seed, pool, vocab)
         ref = oracle(ctx, reqs)
         trial = replay(ctx, args.variant, reqs, pressure)
+        if t == 0:
+            check_graphs(ctx, args.variant, args.allow_fallback)
         wrong = []
         for r in reqs:
             got, want = trial["token_ids"][r["request_id"]], ref[r["request_id"]]
