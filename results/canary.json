@@ -1,0 +1,206 @@
+{
+ "environment": {
+  "target": {
+   "oracle": "Qwen/Qwen2.5-1.5B",
+   "here": "Qwen/Qwen2.5-1.5B",
+   "match": true
+  },
+  "revision": {
+   "oracle": "8faed761d45a263340a0528343f099c05c9a4323",
+   "here": "8faed761d45a263340a0528343f099c05c9a4323",
+   "match": true
+  },
+  "gpu": {
+   "oracle": "Tesla T4",
+   "here": "Tesla T4",
+   "match": true
+  },
+  "dtype": {
+   "oracle": "float16",
+   "here": "float16",
+   "match": true
+  },
+  "torch": {
+   "oracle": "2.12.0+cu126",
+   "here": "2.12.0+cu126",
+   "match": true,
+   "pinned_in_repo": "2.12.0+cu126"
+  },
+  "transformers": {
+   "oracle": "5.15.1",
+   "here": "5.15.1",
+   "match": true,
+   "pinned_in_repo": "5.15.1"
+  }
+ },
+ "environment_mismatches": [],
+ "timing": {
+  "imports_s": 4.888258357000041,
+  "download_s": 0.017440358000044398,
+  "model_load_s": 9.76643814700003,
+  "first_make_engine_s": 21.766782917,
+  "kit_warmup_s": 0.22172090800006572,
+  "model_load_plus_make_engine_s": 31.53322106400003,
+  "model_mib": 2945.27734375,
+  "peak_mib_after_init": 3341.9609375,
+  "limits": {
+   "engine_init_s": 120.0,
+   "warmup_s": 90.0
+  }
+ },
+ "expected_token_ids": [
+  16,
+  13,
+  220,
+  16
+ ],
+ "expected_source": "public-oracle.json",
+ "runs": {
+  "hf_generate": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true,
+   "top2_margin": [
+    0.109375,
+    1.46875,
+    0.75,
+    0.390625
+   ]
+  },
+  "engine:optimized": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true
+  },
+  "engine:ablation": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true
+  },
+  "engine:no-prefix-cache": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": false
+  },
+  "engine:no-drain": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": false
+  },
+  "engine:decode-graphs": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": false
+  },
+  "engine:hybrid": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": false
+  },
+  "engine:padded": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": false
+  },
+  "engine:baseline": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true
+  },
+  "optimized, same engine, run 1": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true
+  },
+  "optimized, same engine, run 2": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true
+  },
+  "optimized, batch of 8 at t=0": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true
+  },
+  "optimized, released mid-decode": {
+   "tokens": [
+    16,
+    13,
+    220,
+    16
+   ],
+   "exact": true,
+   "required": true
+  },
+  "other requests in those batches": {
+   "exact": true,
+   "required": true
+  }
+ },
+ "failures": [],
+ "passed": true,
+ "oracle_file": {
+  "path": "public-oracle.json",
+  "sha256": "76c633131688308f5fd94e00d63843b8524ed2d2383034ed15b3ab1df05a5739"
+ }
+}

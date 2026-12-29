@@ -558,6 +558,25 @@ then runs the canary through Hugging Face `generate()` and every engine variant,
 including the optimized engine inside a batch of 8 and released while 7 other requests
 decode. It writes `results/canary.json` and ends with `CANARY PASS` or `CANARY FAIL`.
 
+**Result on the Colab T4 (29 Dec, the code now on `main`):** `CANARY PASS` in two fresh
+processes, `results/canary-first.json` (with the model download) and `results/canary.json`
+(model cached). Every environment row matched the oracle. `generate()` and every engine
+variant gave `[16, 13, 220, 16]`, including the batched and mid-decode cases.
+
+| | First process | Second process | Limit |
+| --- | ---: | ---: | ---: |
+| Model download | 37.5 s | 0.0 s | – |
+| Model load | 9.4 s | 9.8 s | – |
+| First `make_engine("optimized")` (engine init) | 22.0 s | 21.8 s | 120 s |
+| Kit warmup | 0.40 s | 0.22 s | 90 s |
+| Peak memory after init | 3342 MiB | 3342 MiB | – |
+
+The same run's `diag.py --coverage` is in `results/diag-29dec.json`: all 8 decode slots and
+all 128 prefill lengths were captured as CUDA graphs, graph decode was bit-identical to the
+model for every count of 1–8 requests, and every prefill tail length was bit-identical.
+(`results/diag.json` is the 15 Dec run quoted above.) The practice, stress and live-check
+results in this repository are from 15 Dec (`2d4f451`) and were not re-run on this code.
+
 ## Known limits
 
 - **Prefill graphs take time to build.** The engine records 128 chunk lengths × 29
