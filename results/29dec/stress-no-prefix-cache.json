@@ -1,0 +1,166 @@
+{
+ "variant": "no-prefix-cache",
+ "seed": 0,
+ "traces": [
+  {
+   "trace": 0,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 13,
+   "output_tokens": 417,
+   "wrong": []
+  },
+  {
+   "trace": 1,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 18,
+   "output_tokens": 514,
+   "wrong": []
+  },
+  {
+   "trace": 2,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 18,
+   "output_tokens": 668,
+   "wrong": []
+  },
+  {
+   "trace": 3,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 19,
+   "output_tokens": 664,
+   "wrong": []
+  },
+  {
+   "trace": 4,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 22,
+   "output_tokens": 758,
+   "wrong": []
+  },
+  {
+   "trace": 5,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 5,
+   "output_tokens": 214,
+   "wrong": []
+  },
+  {
+   "trace": 6,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 10,
+   "output_tokens": 383,
+   "wrong": []
+  },
+  {
+   "trace": 7,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 14,
+   "output_tokens": 529,
+   "wrong": []
+  },
+  {
+   "trace": 8,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 12,
+   "output_tokens": 415,
+   "wrong": []
+  },
+  {
+   "trace": 9,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 21,
+   "output_tokens": 615,
+   "wrong": []
+  },
+  {
+   "trace": 10,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 9,
+   "output_tokens": 225,
+   "wrong": []
+  },
+  {
+   "trace": 11,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 14,
+   "output_tokens": 466,
+   "wrong": []
+  },
+  {
+   "trace": 12,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 13,
+   "output_tokens": 421,
+   "wrong": []
+  },
+  {
+   "trace": 13,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 13,
+   "output_tokens": 477,
+   "wrong": []
+  },
+  {
+   "trace": 14,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 1,
+   "output_tokens": 55,
+   "wrong": []
+  },
+  {
+   "trace": 15,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 9,
+   "output_tokens": 221,
+   "wrong": []
+  },
+  {
+   "trace": 16,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 17,
+   "output_tokens": 516,
+   "wrong": []
+  },
+  {
+   "trace": 17,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 23,
+   "output_tokens": 930,
+   "wrong": []
+  },
+  {
+   "trace": 18,
+   "kind": "burst",
+   "seed": 0,
+   "requests": 17,
+   "output_tokens": 502,
+   "wrong": []
+  },
+  {
+   "trace": 19,
+   "kind": "pressure",
+   "seed": 0,
+   "requests": 5,
+   "output_tokens": 164,
+   "wrong": []
+  }
+ ]
+}
