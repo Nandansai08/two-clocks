@@ -1,0 +1,748 @@
+{
+ "bit_identity": {
+  "all-row": {
+   "ok": true,
+   "per_n": {
+    "2": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=row head=row": {
+   "ok": true,
+   "per_n": {
+    "2": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=row head=batch": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=row head=bmm": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=batch head=row": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.0234375,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=batch head=batch": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.0234375,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=batch head=bmm": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.0234375,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=bmm head=row": {
+   "ok": true,
+   "per_n": {
+    "2": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=bmm head=batch": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=row mlp=bmm head=bmm": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=row head=row": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.02392578125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.01953125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=row head=batch": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.02392578125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.01953125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=row head=bmm": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.02392578125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.01953125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=batch head=row": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.0234375,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=batch head=batch": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.0234375,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=batch head=bmm": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.0234375,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.03125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=bmm head=row": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": true,
+     "logits_equal": true,
+     "kv_equal": true,
+     "max_logit_diff": 0.0,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.02392578125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.01953125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=bmm head=batch": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.015625,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.02392578125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.01953125,
+     "argmax_same": true
+    }
+   }
+  },
+  "norm=batch mlp=bmm head=bmm": {
+   "ok": false,
+   "per_n": {
+    "2": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": true,
+     "max_logit_diff": 0.0078125,
+     "argmax_same": true
+    },
+    "4": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.02392578125,
+     "argmax_same": true
+    },
+    "8": {
+     "bit_identical": false,
+     "logits_equal": false,
+     "kv_equal": false,
+     "max_logit_diff": 0.01953125,
+     "argmax_same": true
+    }
+   }
+  }
+ },
+ "graph": {
+  "ok": true,
+  "per_n": {
+   "1": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   },
+   "2": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   },
+   "3": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   },
+   "4": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   },
+   "5": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   },
+   "6": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   },
+   "7": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   },
+   "8": {
+    "bit_identical": true,
+    "logits_equal": true,
+    "kv_equal": true,
+    "max_logit_diff": 0.0,
+    "argmax_same": true
+   }
+  },
+  "multi_step_ok": true
+ },
+ "timing_ms": {
+  "single_x8": 305.1683740000044,
+  "padded": 62.362131999975645,
+  "all-row": 344.19624099996327,
+  "norm=row mlp=row head=row": 362.75556999999026,
+  "norm=row mlp=bmm head=row": 248.54267000000618,
+  "graph": 146.12974099998155,
+  "single_x1": 37.53001500001574,
+  "graph_x1": 18.950528999994276,
+  "single_x4": 151.02143799992973,
+  "graph_x4": 73.48292700010006
+ },
+ "chunks": {
+  "len256_chunk256": false,
+  "len256_chunk512": false,
+  "len129_chunk256": false,
+  "len129_chunk512": false
+ },
+ "prefill_graph_build_s": 20.487347190000037,
+ "captured": {
+  "decode": 8,
+  "prefill": 128
+ },
+ "prefill_graph": {
+  "ok": true,
+  "per_length": {
+   "1": true,
+   "2": true,
+   "3": true,
+   "4": true,
+   "5": true,
+   "77": true,
+   "127": true,
+   "128": true,
+   "129": true,
+   "130": true,
+   "131": true,
+   "132": true,
+   "133": true,
+   "134": true,
+   "135": true,
+   "136": true,
+   "137": true,
+   "138": true,
+   "139": true,
+   "140": true,
+   "141": true,
+   "142": true,
+   "143": true,
+   "144": true,
+   "145": true,
+   "146": true,
+   "147": true,
+   "148": true,
+   "149": true,
+   "150": true,
+   "151": true,
+   "152": true,
+   "153": true,
+   "154": true,
+   "155": true,
+   "156": true,
+   "157": true,
+   "158": true,
+   "159": true,
+   "160": true,
+   "161": true,
+   "162": true,
+   "163": true,
+   "164": true,
+   "165": true,
+   "166": true,
+   "167": true,
+   "168": true,
+   "169": true,
+   "170": true,
+   "171": true,
+   "172": true,
+   "173": true,
+   "174": true,
+   "175": true,
+   "176": true,
+   "177": true,
+   "178": true,
+   "179": true,
+   "180": true,
+   "181": true,
+   "182": true,
+   "183": true,
+   "184": true,
+   "185": true,
+   "186": true,
+   "187": true,
+   "188": true,
+   "189": true,
+   "190": true,
+   "191": true,
+   "192": true,
+   "193": true,
+   "194": true,
+   "195": true,
+   "196": true,
+   "197": true,
+   "198": true,
+   "199": true,
+   "200": true,
+   "201": true,
+   "202": true,
+   "203": true,
+   "204": true,
+   "205": true,
+   "206": true,
+   "207": true,
+   "208": true,
+   "209": true,
+   "210": true,
+   "211": true,
+   "212": true,
+   "213": true,
+   "214": true,
+   "215": true,
+   "216": true,
+   "217": true,
+   "218": true,
+   "219": true,
+   "220": true,
+   "221": true,
+   "222": true,
+   "223": true,
+   "224": true,
+   "225": true,
+   "226": true,
+   "227": true,
+   "228": true,
+   "229": true,
+   "230": true,
+   "231": true,
+   "232": true,
+   "233": true,
+   "234": true,
+   "235": true,
+   "236": true,
+   "237": true,
+   "238": true,
+   "239": true,
+   "240": true,
+   "241": true,
+   "242": true,
+   "243": true,
+   "244": true,
+   "245": true,
+   "246": true,
+   "247": true,
+   "248": true,
+   "249": true,
+   "250": true,
+   "251": true,
+   "252": true,
+   "253": true,
+   "254": true,
+   "255": true,
+   "256": true,
+   "300": true,
+   "513": true,
+   "640": true,
+   "767": true,
+   "768": true
+  },
+  "timing_ms": {
+   "n128_start0": {
+    "model": 44.22296000007009,
+    "graph": 33.65513200003534
+   },
+   "n128_start640": {
+    "model": 36.35633199996846,
+    "graph": 30.54360600003747
+   },
+   "n64_start256": {
+    "model": 45.55889200003094,
+    "graph": 25.81461500005844
+   },
+   "n5_start0": {
+    "model": 63.31647799993334,
+    "graph": 22.58024699995076
+   }
+  }
+ },
+ "recommendation": "norm=row mlp=bmm head=row"
+}
