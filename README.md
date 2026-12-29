@@ -574,8 +574,25 @@ variant gave `[16, 13, 220, 16]`, including the batched and mid-decode cases.
 The same run's `diag.py --coverage` is in `results/diag-29dec.json`: all 8 decode slots and
 all 128 prefill lengths were captured as CUDA graphs, graph decode was bit-identical to the
 model for every count of 1–8 requests, and every prefill tail length was bit-identical.
-(`results/diag.json` is the 15 Dec run quoted above.) The practice, stress and live-check
-results in this repository are from 15 Dec (`2d4f451`) and were not re-run on this code.
+(`results/diag.json` is the 15 Dec run quoted above.)
+
+The same 29 Dec run also repeated the practice experiment, the stress tests and the live
+check on this code. Those files are in `results/29dec/`, so the 15 Dec files that the
+sections above quote stay unchanged:
+
+| Check (29 Dec, `results/29dec/`) | Result |
+| --- | --- |
+| Practice, every variant (`practice.json`, `summary.json`) | min exact 1.0 |
+| Burst p95 TTFT, baseline → optimized (`practice-summary.json`) | 8953 → 3371 ms (2.66×) |
+| Pressure p95 worst gap, baseline → optimized | 460.5 → 186.4 ms (2.47×) |
+| `stress.py --traces 20` (`stress.json`) | 20/20 traces exact |
+| Adversarial + every tail length, 16 tokens each (`stress-edges.json`) | 12/12 exact, 2596 tokens |
+| `stress.py --variant no-prefix-cache` (`stress-no-prefix-cache.json`) | 20/20 exact |
+| Live check (`live-check.json`) | 10/10 requests exact |
+
+`results/29dec/pip-freeze.txt` lists the Colab packages of that run, and `KIT-COMMITS.txt`
+names the commits it tested (their merge is the code on `main`). `drain-ab.json` and
+`judge-checks.json` were not re-run.
 
 ## Known limits
 

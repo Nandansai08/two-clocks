@@ -1,0 +1,222 @@
+{
+ "environment": {
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "transformers": "5.15.1",
+  "target_revision": "8faed761d45a263340a0528343f099c05c9a4323"
+ },
+ "workloads": {
+  "burst": {
+   "baseline": {
+    "median": {
+     "agree_with_baseline": 1.0,
+     "makespan_ms": 12486.929561000125,
+     "p95_ttft_ms": 8953.180001999735,
+     "peak_allocated_mib": 3043.60888671875
+    },
+    "min_agree_with_baseline": 1.0,
+    "trials": [
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 12496.476691000225,
+      "p95_ttft_ms": 8967.490744000097,
+      "peak_allocated_mib": 3043.60888671875
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 12486.929561000125,
+      "p95_ttft_ms": 8926.286174000106,
+      "peak_allocated_mib": 3043.60888671875
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 12450.607078999838,
+      "p95_ttft_ms": 8953.180001999735,
+      "peak_allocated_mib": 3043.60888671875
+     }
+    ]
+   },
+   "optimized": {
+    "median": {
+     "agree_with_baseline": 1.0,
+     "makespan_ms": 5508.627591000277,
+     "p95_ttft_ms": 3370.689814000125,
+     "peak_allocated_mib": 3445.79638671875
+    },
+    "min_agree_with_baseline": 1.0,
+    "trials": [
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 5486.838379999881,
+      "p95_ttft_ms": 3361.0502919998544,
+      "peak_allocated_mib": 3445.79638671875
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 5508.627591000277,
+      "p95_ttft_ms": 3370.689814000125,
+      "peak_allocated_mib": 3445.79638671875
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 5525.291902999925,
+      "p95_ttft_ms": 3390.956536999747,
+      "peak_allocated_mib": 3445.79638671875
+     }
+    ]
+   },
+   "ablation": {
+    "median": {
+     "agree_with_baseline": 1.0,
+     "makespan_ms": 10249.200461999862,
+     "p95_ttft_ms": 6459.163839999983,
+     "peak_allocated_mib": 3445.75732421875
+    },
+    "min_agree_with_baseline": 1.0,
+    "trials": [
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 10249.200461999862,
+      "p95_ttft_ms": 6535.050403000023,
+      "peak_allocated_mib": 3445.75732421875
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 10137.798241999917,
+      "p95_ttft_ms": 6459.163839999983,
+      "peak_allocated_mib": 3445.75732421875
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 10265.05147800026,
+      "p95_ttft_ms": 6135.1751069999045,
+      "peak_allocated_mib": 3445.75732421875
+     }
+    ]
+   }
+  },
+  "pressure": {
+   "baseline": {
+    "median": {
+     "agree_with_baseline": 1.0,
+     "makespan_ms": 14413.275340999917,
+     "p95_ttft_ms": 12945.346432999795,
+     "peak_allocated_mib": 3446.28125,
+     "p95_worst_gap_ms": 460.5036130001281
+    },
+    "min_agree_with_baseline": 1.0,
+    "trials": [
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 14413.275340999917,
+      "p95_ttft_ms": 12945.346432999795,
+      "peak_allocated_mib": 3446.28125,
+      "p95_worst_gap_ms": 443.4152720000384
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 14410.183883000173,
+      "p95_ttft_ms": 12934.528199999786,
+      "peak_allocated_mib": 3446.28125,
+      "p95_worst_gap_ms": 460.5036130001281
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 14548.66331400035,
+      "p95_ttft_ms": 13086.344004000093,
+      "peak_allocated_mib": 3446.28125,
+      "p95_worst_gap_ms": 496.4093399999001
+     }
+    ]
+   },
+   "optimized": {
+    "median": {
+     "agree_with_baseline": 1.0,
+     "makespan_ms": 8152.41647799985,
+     "p95_ttft_ms": 7022.397406000291,
+     "peak_allocated_mib": 3547.771484375,
+     "p95_worst_gap_ms": 186.42161700017823
+    },
+    "min_agree_with_baseline": 1.0,
+    "trials": [
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 8186.764749000304,
+      "p95_ttft_ms": 7054.775869999812,
+      "peak_allocated_mib": 3547.771484375,
+      "p95_worst_gap_ms": 186.42161700017823
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 8152.41647799985,
+      "p95_ttft_ms": 7022.397406000291,
+      "peak_allocated_mib": 3547.771484375,
+      "p95_worst_gap_ms": 187.8155310000693
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 8141.809995000131,
+      "p95_ttft_ms": 7014.132900999666,
+      "peak_allocated_mib": 3547.771484375,
+      "p95_worst_gap_ms": 185.75268999984473
+     }
+    ]
+   },
+   "ablation": {
+    "median": {
+     "agree_with_baseline": 1.0,
+     "makespan_ms": 14243.152499999724,
+     "p95_ttft_ms": 12547.70125700028,
+     "peak_allocated_mib": 3547.78515625,
+     "p95_worst_gap_ms": 438.20838299961906
+    },
+    "min_agree_with_baseline": 1.0,
+    "trials": [
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 14233.21222200002,
+      "p95_ttft_ms": 12545.054664999807,
+      "peak_allocated_mib": 3547.78515625,
+      "p95_worst_gap_ms": 441.6301020000901
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 14284.122301000025,
+      "p95_ttft_ms": 12590.070637000135,
+      "peak_allocated_mib": 3547.78515625,
+      "p95_worst_gap_ms": 431.71246600013546
+     },
+     {
+      "agree_with_baseline": 1.0,
+      "makespan_ms": 14243.152499999724,
+      "p95_ttft_ms": 12547.70125700028,
+      "peak_allocated_mib": 3547.78515625,
+      "p95_worst_gap_ms": 438.20838299961906
+     }
+    ]
+   }
+  }
+ },
+ "projected_practice_points": {
+  "burst": {
+   "metric": "p95_ttft_ms",
+   "baseline_ms": 8953.180001999735,
+   "optimized_ms": 3370.689814000125,
+   "speedup": 2.6561862692950258,
+   "exact": true,
+   "points": 20.0
+  },
+  "pressure": {
+   "metric": "p95_worst_gap_ms",
+   "baseline_ms": 460.5036130001281,
+   "optimized_ms": 186.42161700017823,
+   "speedup": 2.470226470569064,
+   "exact": true,
+   "points": 20.0
+  }
+ },
+ "agreement_reference": {
+  "burst": "baseline",
+  "pressure": "baseline"
+ }
+}
