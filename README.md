@@ -39,9 +39,10 @@ The engine never changes *what* is computed for a request. It uses three mechani
 10. [Measuring and testing](#measuring-and-testing)
 11. [Results](#results)
 12. [What we tried that did not work](#what-we-tried-that-did-not-work)
-13. [Known limits](#known-limits)
-14. [Environment](#environment)
-15. [Contributions](#contributions)
+13. [Official Qwen canary](#official-qwen-canary)
+14. [Known limits](#known-limits)
+15. [Environment](#environment)
+16. [Contributions](#contributions)
 
 ## Quick start
 
@@ -112,8 +113,10 @@ The driver follows the kit's practice protocol:
 | `run_practice.sh` | The one-command reproduction |
 | `summarize.py` | Recomputes every report metric from a raw results file (no GPU needed) |
 | `judge_checks.py` | T4 checks for open judge questions: warmup cost, first-token logits convention |
+| `canary_check.py` | T4 check against the organisers' official Qwen canary, with engine init and warmup times |
 | `results/` | `practice.json` (required), `summary.json`, `trace.json` |
 | `benchmark/`, `public-workloads.json`, `adapter-canary.json` | From the kit, unchanged |
+| `public-oracle.json` | The organisers' official Qwen canary (shared 21 Dec), unchanged |
 | `report.pdf` | Hand-typed project report (Nandan writes it; added before submission) |
 
 ### Where to look in `submission.py`
@@ -314,6 +317,7 @@ python driver.py --tiny --trials 1               # CPU replay of both workloads;
 python stress.py --traces 20                     # T4: 20 random in-envelope traces, exactness only
 python diag.py                                   # T4: bit-identity + speed of every building block
 python live_check.py                             # T4: live-check rehearsal
+python canary_check.py                           # T4, fresh process: official canary + init/warmup times
 python driver.py --variants no-prefix-cache,decode-graphs --out results/extra-variants.json   # T4: extra variants
 ```
 
@@ -518,6 +522,22 @@ Results on the Colab T4 (14 Dec, `results/judge-checks.json`):
   - The smallest top-1 vs top-2 margin seen was also 0.0156.
   - So a flip is possible in principle on a near-tie, but none occurred in this sample.
 
+## Official Qwen canary
+
+On 21 December the organisers shared `public-oracle.json`: a 16-token prompt and the
+4 greedy tokens (`[16, 13, 220, 16]`) that Qwen2.5-1.5B produces for it on a Colab T4,
+with the same model revision, FP16, torch 2.12.0+cu126 and transformers 5.15.1 that
+this repository pins. `adapter-canary.json` from the kit is a different thing: a
+hand-checkable fixture with made-up logits that tests an adapter's commit logic, not
+a Qwen run.
+
+`python canary_check.py` runs in a fresh process, the way the judge runs each private
+trace. It checks the environment against the oracle, times the model load, the first
+`make_engine("optimized")` (engine init, limit 120 s) and the kit warmup (limit 90 s),
+then runs the canary through Hugging Face `generate()` and every engine variant,
+including the optimized engine inside a batch of 8 and released while 7 other requests
+decode. It writes `results/canary.json` and ends with `CANARY PASS` or `CANARY FAIL`.
+
 ## Known limits
 
 - **Prefill graphs take time to build.** The engine records 128 chunk lengths × 29
@@ -553,7 +573,7 @@ of `past_key_values`.
   `stress.py`, `run_practice.sh`) that produced the measurements in this repository, and
   writes `report.pdf` by hand, without AI (added before submission).
 - **AI-assisted coding.** The code in this repository (`submission.py`, `driver.py`,
-  `diag.py`, `stress.py`, `live_check.py`, `summarize.py`, `judge_checks.py`, `tests/`) and this README were
+  `diag.py`, `stress.py`, `live_check.py`, `summarize.py`, `judge_checks.py`, `canary_check.py`, `tests/`) and this README were
   written with substantial help from an AI coding assistant (Anthropic's Claude), working
   from Nandan's T4 results. On 15 December OpenAI's ChatGPT (Codex) proposed further
   changes: the extra stress and diagnostic cases (`stress.py --adversarial --all-tails`,
@@ -562,7 +582,8 @@ of `past_key_values`.
   them and added the capped drain as mechanism 3.
 - **Reused code.**
   - `benchmark/`, `public-workloads.json` and `adapter-canary.json` are the organisers'
-    participant-kit files, unchanged.
+    participant-kit files, unchanged. `public-oracle.json` is the organisers' official
+    canary, unchanged.
   - The model is Hugging Face Transformers' `Qwen2ForCausalLM`. The CUDA-graph segments in
     `submission.py` (`_Slot`) call its modules and its `apply_rotary_pos_emb` and attention
     functions in the same order as `Qwen2DecoderLayer`, so the arithmetic is unchanged.
